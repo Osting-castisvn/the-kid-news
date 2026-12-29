@@ -1,0 +1,18 @@
+{
+  "name": "the-kid-news",
+  "version": "1.0.0",
+  "description": "THE KID NEWS — 매일 아침 아이와 함께 읽는 어린이 신문 (관리자 업로드형 웹사이트)",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}

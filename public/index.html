@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>THE KID NEWS · 매일 아침 아이와 함께 읽는 어린이 신문</title>
+  <meta name="description" content="THE KID NEWS는 매일 아침 아이와 함께 읽는 어린이 신문입니다. 어린이 뉴스, 오늘의 어휘, 한국사 인물, 필사 문장, 8급 한자를 A4 PDF와 웹페이지로 만나 보세요.">
+  <meta name="keywords" content="어린이 신문, 초등 신문, 어린이 뉴스, 사자성어, 속담, 한국사, 8급 한자, 필사, THE KID NEWS">
+  <link rel="canonical" href="https://kidnews.l-lab.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="THE KID NEWS">
+  <meta property="og:title" content="THE KID NEWS · 매일 아침 아이와 함께 읽는 어린이 신문">
+  <meta property="og:description" content="어린이 뉴스 · 어휘 · 한국사 · 필사 · 8급 한자를 매일 아침 한 호에 담은 어린이 신문.">
+  <meta property="og:url" content="https://kidnews.l-lab.io/">
+  <meta property="og:image" content="https://kidnews.l-lab.io/favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <!--
+    Google AdSense 승인 후 아래 주석을 풀고 ca-pub-XXXXXXXXXXXXXXXX 를 본인 게시자 ID로 바꾸세요.
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+</head>
+<body>
+
+<div class="topline">
+  <div class="container">
+    <span>📰 매일 아침 새로운 호가 올라옵니다</span>
+    <span><a href="/rss.xml">RSS</a> · <a href="/admin">관리자</a></span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="container">
+    <a class="brand" href="/">
+      <span class="brand-kicker">어린이 아침 신문 · KIDS DAILY</span>
+      <h1 class="brand-title">THE KID NEWS</h1>
+      <p class="brand-sub">매일 아침 아이와 함께 읽는 어린이 신문</p>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="/" class="active">홈</a>
+      <a href="#archive">지난 호</a>
+      <a href="/about.html">소개</a>
+      <a href="/contact.html">문의</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ============================================================
+       [AdSense 광고 슬롯 · 상단] 반응형 배너
+       사용법:
+       1) <head>의 AdSense 스크립트 주석을 해제합니다.
+       2) 아래 <ins> 태그의 data-ad-client / data-ad-slot 값을 본인 것으로 바꿉니다.
+       3) 이 주석 아래의 ad-placeholder 스팬은 지워도 됩니다.
+
+       <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="1234567890"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+       ============================================================ -->
+  <aside class="ad-slot ad-slot-top" aria-label="광고">
+    <span class="ad-placeholder">광고 영역 · Google AdSense 준비됨 (상단 반응형)</span>
+  </aside>
+
+  <section class="section" id="latest" aria-live="polite">
+    <div class="section-head">
+      <h2 class="section-title">📌 이번 호</h2>
+      <span class="section-note" id="latest-note"></span>
+    </div>
+    <div id="featured-slot"><div class="empty-state">신문을 불러오는 중…</div></div>
+  </section>
+
+  <!-- ============================================================
+       [AdSense 광고 슬롯 · 중단] 이번 호와 보관함 사이 반응형 배너
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+       ============================================================ -->
+  <aside class="ad-slot ad-slot-mid" aria-label="광고">
+    <span class="ad-placeholder">광고 영역 · Google AdSense 준비됨 (중단 반응형)</span>
+  </aside>
+
+  <section class="section" id="archive">
+    <div class="section-head">
+      <h2 class="section-title">📚 지난 호 보관함</h2>
+      <span class="section-note" id="archive-count"></span>
+    </div>
+
+    <form class="search-box" id="search-form" role="search">
+      <input id="search-input" type="search" name="q" placeholder="제목·키워드로 찾기 (예: 세종대왕, 우주, 한자)" autocomplete="off" aria-label="신문 검색">
+      <button class="btn btn-primary btn-sm" type="submit">🔍 검색</button>
+    </form>
+    <p class="search-meta" id="search-meta"></p>
+
+    <div class="archive-grid" id="archive-grid">
+      <div class="empty-state">불러오는 중…</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       [AdSense 광고 슬롯 · 하단] 보관함 아래 반응형 배너
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+       ============================================================ -->
+  <aside class="ad-slot ad-slot-bottom" aria-label="광고">
+    <span class="ad-placeholder">광고 영역 · Google AdSense 준비됨 (하단 반응형)</span>
+  </aside>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">THE KID NEWS</div>
+    <p class="footer-tag">매일 아침 아이와 함께 읽는 어린이 신문 — 어린이 뉴스 · 어휘 · 한국사 · 필사 · 8급 한자</p>
+    <nav class="footer-links" aria-label="안내 페이지">
+      <a href="/about.html">소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="/terms.html">이용약관</a>
+      <a href="/contact.html">문의하기</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/sitemap.xml">사이트맵</a>
+    </nav>
+    <div class="footer-meta">
+      <div>운영자: THE KID NEWS · 문의: <a href="mailto:msgvn00@gmail.com">msgvn00@gmail.com</a></div>
+      <div>© <span id="year">2026</span> THE KID NEWS. All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>

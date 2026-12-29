@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자 · THE KID NEWS</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF9F0; --paper: #FFFDF8; --ink: #221E1A; --muted: #5B5248;
+      --line-soft: #E0D3B8; --accent: #EA580C; --amber: #B45309; --amber-soft: #FEF3C7;
+      --deep: #7F1D1D; --green: #15803D; --green-soft: #DCFCE7; --red: #B8331A; --red-soft: #FDECE8;
+      --font-display: 'Jua', 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+      --font-body: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg); color: var(--ink); font-family: var(--font-body);
+      font-size: 15px; line-height: 1.55; word-break: keep-all;
+    }
+    button { font: inherit; cursor: pointer; }
+    input, select, textarea { font: inherit; color: inherit; }
+    a { color: inherit; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 60px; }
+
+    /* ---------- 로그인 ---------- */
+    #login-view {
+      max-width: 420px; margin: 8vh auto 0; background: var(--paper);
+      border: 2px solid var(--ink); border-radius: 18px; padding: 26px 22px;
+      box-shadow: 0 4px 0 rgba(34,30,26,.12);
+    }
+    .login-kicker { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--amber); }
+    .login-title { font-family: var(--font-display); font-size: 30px; margin: 4px 0 2px; color: var(--deep); }
+    .login-sub { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 42px; padding: 9px 11px; border: 1.5px solid #CFC8B8;
+      border-radius: 10px; background: #FAF8F4; font-size: 14.5px;
+    }
+    .field textarea { min-height: 74px; resize: vertical; line-height: 1.5; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: #fff; }
+    .field input[readonly] { background: #EFEAE0; color: var(--muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 8px 14px; border-radius: 11px; border: 1.5px solid var(--ink);
+      background: #fff; font-size: 14px; font-weight: 800; text-decoration: none; color: var(--ink);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 9px; }
+    .btn-danger { background: var(--red-soft); border-color: #E9B5AA; color: var(--red); }
+    .btn-green { background: var(--green-soft); border-color: #A8D5BA; color: var(--green); }
+    .btn-full { width: 100%; }
+    .msg { font-size: 13.5px; font-weight: 700; margin: 10px 0 0; min-height: 20px; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
+
+    /* ---------- 대시보드 ---------- */
+    .admin-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; border-bottom: 2.5px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .admin-brand { font-family: var(--font-display); font-size: 24px; color: var(--deep); text-decoration: none; }
+    .admin-brand small { font-family: var(--font-body); font-size: 12px; font-weight: 800; color: var(--amber); margin-left: 6px; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .card {
+      background: var(--paper); border: 2px solid var(--ink); border-radius: 16px;
+      padding: 16px 14px; box-shadow: 0 3px 0 rgba(34,30,26,.1); margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+    .card .hint { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+
+    .edit-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--amber-soft); border: 1.5px solid #D97706; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 12px; font-size: 13.5px; font-weight: 800; color: var(--deep);
+    }
+    .edit-banner.show { display: flex; }
+
+    .json-box { background: #FFF9EC; border: 1.5px dashed #D97706; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .json-box .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .json-box label { font-size: 13.5px; font-weight: 800; color: var(--deep); }
+    .json-box textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .detail-summary { font-size: 12.5px; font-weight: 700; color: var(--green); margin-top: 6px; min-height: 18px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } .span2 { grid-column: 1 / -1; } }
+
+    .dropzone {
+      border: 2px dashed #C9B896; border-radius: 14px; background: #FFFDF8;
+      padding: 18px 14px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .dropzone.drag { border-color: var(--accent); background: #FFF3D6; }
+    .dropzone .dz-icon { font-size: 30px; line-height: 1; }
+    .dropzone .dz-main { font-weight: 800; margin-top: 6px; }
+    .dropzone .dz-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .dropzone input[type=file] { display: none; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px;
+      background: var(--green-soft); border: 1px solid #A8D5BA; color: var(--green);
+      border-radius: 999px; font-size: 12.5px; font-weight: 800;
+    }
+    .file-chip.none { background: #F3EFE6; border-color: var(--line-soft); color: var(--muted); }
+
+    .form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .form-actions .btn { flex: 1 1 160px; }
+
+    /* 목록 */
+    .issue-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border: 1.5px solid var(--line-soft); border-radius: 12px; background: #FAF8F4;
+    }
+    .issue-row + .issue-row { margin-top: 8px; }
+    .issue-main { min-width: 0; flex: 1 1 260px; }
+    .issue-line1 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; font-weight: 800; }
+    .pill { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .pill.pub { background: var(--green-soft); color: var(--green); border: 1px solid #A8D5BA; }
+    .pill.draft { background: var(--amber-soft); color: var(--amber); border: 1px solid #F0CF95; }
+    .issue-line2 { font-size: 14.5px; font-weight: 800; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
+    .issue-line3 { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+    .issue-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    details.example { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+    details.example summary { cursor: pointer; font-weight: 800; color: var(--amber); }
+    details.example pre {
+      background: #fff; border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px;
+      overflow-x: auto; font-size: 11.5px; line-height: 1.5; margin: 8px 0 0; white-space: pre;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(10px);
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s; z-index: 80; max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ================= 로그인 화면 ================= -->
+<section id="login-view">
+  <div class="login-kicker">THE KID NEWS · ADMIN</div>
+  <h1 class="login-title">관리자 로그인</h1>
+  <p class="login-sub">신문 호를 등록·수정하려면 관리자 비밀번호를 입력하세요.</p>
+  <form id="login-form">
+    <div class="field">
+      <label for="login-pw">관리자 비밀번호</label>
+      <input id="login-pw" type="password" autocomplete="current-password" placeholder="ADMIN_PASSWORD" required>
+    </div>
+    <button class="btn btn-primary btn-full" type="submit" style="margin-top:12px;">🔑 로그인</button>
+    <p class="msg err" id="login-msg"></p>
+  </form>
+</section>
+
+<!-- ================= 대시보드 ================= -->
+<div id="admin-view" class="wrap" hidden>
+  <header class="admin-head">
+    <a class="admin-brand" href="/">THE KID NEWS <small>관리자</small></a>
+    <div class="admin-actions">
+      <a class="btn btn-sm" href="/" target="_blank" rel="noopener">🏠 사이트 보기</a>
+      <button class="btn btn-sm" type="button" id="btn-logout">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 등록/수정 폼 -->
+  <section class="card" id="form-card">
+    <div class="edit-banner" id="edit-banner">
+      <span id="edit-banner-text">수정 중</span>
+      <button class="btn btn-sm" type="button" id="btn-cancel-edit">수정 취소 · 새 호 작성</button>
+    </div>
+
+    <h2 id="form-title">📰 새 호 등록</h2>
+    <p class="hint">A4 PDF를 끌어다 놓거나 선택하고, 아래 항목을 채운 뒤 저장하세요. JSON 요약을 붙여넣으면 모든 칸이 한 번에 채워집니다.</p>
+
+    <div class="json-box">
+      <div class="row-head">
+        <label for="json-paste">📋 JSON 요약 붙여넣기 자동 채우기</label>
+        <button class="btn btn-accent btn-sm" type="button" id="btn-autofill">✨ 자동 채우기</button>
+      </div>
+      <textarea id="json-paste" placeholder='{"no":4,"date":"2026-12-30","title":"...","subtitle":"...","newsSummary":"...","vocabTitle":"...","vocabDesc":"...","historyTitle":"...","historyDesc":"...","copywriting":"...","hanja":"七 · 八","status":"draft","news":[...],"vocabs":[...],"history":{...},"copywritingDetail":{...},"hanjaDetail":[...]}'></textarea>
+      <div class="detail-summary" id="detail-summary">붙여 넣은 상세 데이터: 없음</div>
+      <details class="example">
+        <summary>JSON 예시 보기 (평평한 요약만 있어도 저장됩니다)</summary>
+<pre>{
+  "no": 4,
+  "date": "2026-12-30",
+  "title": "오늘의 신문 제목",
+  "subtitle": "부제 (한 줄)",
+  "status": "draft",
+  "newsSummary": "이번 호 한 줄 소개",
+  "vocabTitle": "칠전팔기 (七顚八起)",
+  "vocabDesc": "일곱 번 넘어져도 여덟 번 일어난다는 뜻이에요.",
+  "historyTitle": "장수왕",
+  "historyDesc": "평양으로 도읍을 옮긴 고구려의 임금",
+  "copywriting": "넘어져도 다시 일어나!",
+  "hanja": "七 · 八",
+  "tags": ["어린이 뉴스", "어휘", "한국사", "필사", "8급 한자"],
+  "news": [ { "category": "...", "title": "...", "subtitle": "...", "body": "...", "image": "/images/issues/...", "keywords": ["..."], "question": "..." } ],
+  "vocabs": [ { "type": "사자성어", "title": "...", "meaning": "...", "breakdown": [{"ch":"七","sound":"칠","desc":"일곱 칠"}], "example": "...", "lesson": "...", "summary": "..." } ],
+  "history": { "title": "...", "subtitle": "...", "era": "...", "story": "...", "achievements": ["..."], "point": "...", "summary": "..." },
+  "copywritingDetail": { "title": "오늘의 필사 문장", "subtitle": "...", "items": [{"label":"오늘의 문장","text":"..."}] },
+  "hanjaDetail": [ { "char": "七", "reading": "일곱 칠", "strokes": 2, "tip": "...", "words": "칠월(七月)" } ]
+}</pre>
+      </details>
+    </div>
+
+    <form id="issue-form" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-no">호수 (no) *</label>
+          <input id="f-no" name="no" type="number" min="1" step="1" placeholder="4" required>
+        </div>
+        <div class="field">
+          <label for="f-date">발행일 (date) *</label>
+          <input id="f-date" name="date" type="date" required>
+        </div>
+        <div class="field span2">
+          <label for="f-title">제목 (title) *</label>
+          <input id="f-title" name="title" type="text" maxlength="200" placeholder="이번 호 제목" required>
+        </div>
+        <div class="field span2">
+          <label for="f-subtitle">부제 (subtitle)</label>
+          <input id="f-subtitle" name="subtitle" type="text" maxlength="300" placeholder="한 줄 부제">
+        </div>
+        <div class="field span2">
+          <label for="f-newsSummary">한 줄 요약 (newsSummary)</label>
+          <textarea id="f-newsSummary" name="newsSummary" maxlength="2000" placeholder="이번 호를 한두 문장으로 소개"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-vocabTitle">오늘의 어휘 제목 (vocabTitle)</label>
+          <input id="f-vocabTitle" name="vocabTitle" type="text" placeholder="예: 칠전팔기 (七顚八起)">
+        </div>
+        <div class="field">
+          <label for="f-vocabDesc">오늘의 어휘 설명 (vocabDesc)</label>
+          <textarea id="f-vocabDesc" name="vocabDesc" placeholder="뜻 설명"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-historyTitle">한국사 인물 (historyTitle)</label>
+          <input id="f-historyTitle" name="historyTitle" type="text" placeholder="예: 장수왕">
+        </div>
+        <div class="field">
+          <label for="f-historyDesc">한국사 설명 (historyDesc)</label>
+          <textarea id="f-historyDesc" name="historyDesc" placeholder="업적·요약 설명"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-copywriting">오늘의 필사 문장 (copywriting)</label>
+          <input id="f-copywriting" name="copywriting" type="text" placeholder="따라 쓸 문장">
+        </div>
+        <div class="field">
+          <label for="f-hanja">8급 한자 (hanja)</label>
+          <input id="f-hanja" name="hanja" type="text" placeholder="七 · 八">
+        </div>
+        <div class="field">
+          <label for="f-status">상태 (status)</label>
+          <select id="f-status" name="status">
+            <option value="draft">📝 발행예정 (draft)</option>
+            <option value="published">✅ 발행완료 (published)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="field">
+          <label>A4 PDF 파일 * <span style="font-weight:600;color:var(--muted);">(30MB 이하 .pdf · 끌어다 놓기 가능)</span></label>
+          <label class="dropzone" id="dropzone" for="f-pdf">
+            <div class="dz-icon">📄</div>
+            <div class="dz-main" id="dz-main">여기를 눌러 PDF 선택 · 또는 파일 끌어다 놓기</div>
+            <div class="dz-sub">파일명은 자동으로 THE-KID-NEWS_No-{NN}_{YYYY-MM-DD}.pdf 로 저장됩니다.</div>
+            <div><span class="file-chip none" id="pdf-chip">선택된 PDF 없음</span></div>
+            <input id="f-pdf" name="pdf" type="file" accept=".pdf,application/pdf">
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" class="grid2">
+        <div class="field">
+          <label for="f-thumb">썸네일 이미지 (선택 · JPG/PNG/WEBP)</label>
+          <input id="f-thumb" name="thumb" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <div class="field">
+          <label>썸네일 옵션</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;min-height:42px;">
+            <input id="f-removeThumb" type="checkbox" style="width:18px;height:18px;"> 기존 썸네일 지우기
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" id="btn-save">💾 저장 (등록)</button>
+        <button class="btn" type="button" id="btn-reset">↺ 폼 비우기</button>
+      </div>
+      <p class="msg" id="form-msg"></p>
+    </form>
+  </section>
+
+  <!-- 호 목록 -->
+  <section class="card">
+    <h2>📚 등록된 호 목록 <span id="list-count" style="font-size:13px;color:var(--muted);font-weight:700;"></span></h2>
+    <p class="hint">수정 · 발행/임시저장 전환 · 삭제를 할 수 있어요. 삭제하면 연결된 PDF도 함께 지워집니다.</p>
+    <div id="issue-list"><p class="hint">불러오는 중…</p></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'tkn_admin_token';
+  var TOKEN_EXP_KEY = 'tkn_admin_exp';
+
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // ---------- 토큰 ----------
+  function getToken() {
+    var t = localStorage.getItem(TOKEN_KEY);
+    var exp = Number(localStorage.getItem(TOKEN_EXP_KEY) || 0);
+    if (!t) return '';
+    if (exp && exp < Date.now()) { clearToken(); return ''; }
+    return t;
+  }
+  function setToken(token, expiresAt) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_EXP_KEY, String(expiresAt || (Date.now() + 12 * 3600 * 1000)));
+  }
+  function clearToken() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_EXP_KEY);
+  }
+
+  function api(url, opts) {
+    opts = opts || {};
+    var headers = opts.headers || {};
+    var token = getToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    opts.headers = headers;
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 401) {
+          clearToken();
+          showLogin('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
+          throw new Error(data.error || '인증 필요');
+        }
+        if (!res.ok) throw new Error(data.error || ('요청 실패 (HTTP ' + res.status + ')'));
+        return data;
+      });
+    });
+  }
+
+  // ---------- 화면 전환 ----------
+  function showLogin(msg) {
+    $('#login-view').hidden = false;
+    $('#admin-view').hidden = true;
+    $('#login-msg').textContent = msg || '';
+  }
+  function showAdmin() {
+    $('#login-view').hidden = true;
+    $('#admin-view').hidden = false;
+    loadList();
+    resetForm(false);
+  }
+
+  // ---------- 로그인 ----------
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('#login-pw').value;
+    $('#login-msg').textContent = '';
+    fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || '로그인에 실패했습니다.');
+        return d;
+      });
+    }).then(function (d) {
+      setToken(d.token, d.expiresAt);
+      $('#login-pw').value = '';
+      showAdmin();
+      toast('로그인 완료!');
+    }).catch(function (err) {
+      $('#login-msg').textContent = err.message;
+    });
+  });
+
+  $('#btn-logout').addEventListener('click', function () {
+    api('/api/admin/logout', { method: 'POST' }).catch(function () {}).then(function () {
+      clearToken();
+      showLogin('로그아웃되었습니다.');
+    });
+  });
+
+  // ---------- 폼 상태 ----------
+  var state = { editingNo: null, detail: null, droppedPdf: null };
+
+  function setMsg(text, kind) {
+    var el = $('#form-msg');
+    el.textContent = text || '';
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function updateDetailSummary() {
+    var el = $('#detail-summary');
+    if (!state.detail) { el.textContent = '붙여 넣은 상세 데이터: 없음'; return; }
+    var d = state.detail;
+    var parts = [];
+    if (Array.isArray(d.news) && d.news.length) parts.push('어린이 뉴스 ' + d.news.length + '건');
+    if (Array.isArray(d.vocabs) && d.vocabs.length) parts.push('어휘 ' + d.vocabs.length + '개');
+    if (d.history) parts.push('한국사 ✓');
+    if (d.copywritingDetail) parts.push('필사 ✓');
+    if (Array.isArray(d.hanjaDetail) && d.hanjaDetail.length) parts.push('한자 ' + d.hanjaDetail.length + '자');
+    el.textContent = '붙여 넣은 상세 데이터: ' + (parts.length ? parts.join(' · ') : '요약만');
+  }
+
+  function updatePdfChip() {
+    var chip = $('#pdf-chip');
+    var file = (document.getElementById('f-pdf').files || [])[0] || state.droppedPdf;
+    if (file) {
+      chip.className = 'file-chip';
+      chip.textContent = '✅ ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+    } else {
+      chip.className = 'file-chip none';
+      chip.textContent = state.editingNo ? '새 PDF 없음 (기존 PDF 유지)' : '선택된 PDF 없음';
+    }
+  }
+
+  function resetForm(clearMsg) {
+    state.editingNo = null;
+    state.detail = null;
+    state.droppedPdf = null;
+    $('#issue-form').reset();
+    $('#json-paste').value = '';
+    $('#f-no').readOnly = false;
+    $('#edit-banner').classList.remove('show');
+    $('#form-title').textContent = '📰 새 호 등록';
+    $('#btn-save').textContent = '💾 저장 (등록)';
+    $('#f-status').value = 'draft';
+    var today = new Date();
+    $('#f-date').value = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
+    // 다음 호수 자동 제안
+    var maxNo = 0;
+    allIssues.forEach(function (i) { if (i.no > maxNo) maxNo = i.no; });
+    $('#f-no').value = String(maxNo + 1);
+    updateDetailSummary();
+    updatePdfChip();
+    if (!clearMsg) setMsg('');
+  }
+
+  // ---------- JSON 자동 채우기 ----------
+  var VOCAB_MAP = [
+    ['sajaseongeo', '사자성어'],
+    ['proverb', '속담'],
+    ['idiom', '관용어'],
+    ['economy', '경제·사회']
+  ];
+
+  function detailFromPasted(j) {
+    var d = {};
+    if (Array.isArray(j.news)) d.news = j.news;
+    if (Array.isArray(j.vocabs)) {
+      d.vocabs = j.vocabs;
+    } else if (j.vocab && typeof j.vocab === 'object' && !Array.isArray(j.vocab)) {
+      d.vocabs = [Object.assign({ type: j.vocabType || j.vocab.type || '오늘의 어휘' }, j.vocab)];
+    } else {
+      var arr = [];
+      VOCAB_MAP.forEach(function (pair) {
+        var v = j[pair[0]];
+        if (v && typeof v === 'object' && !Array.isArray(v)) arr.push(Object.assign({ type: pair[1] }, v));
+      });
+      if (arr.length) d.vocabs = arr;
+    }
+    if (j.history && typeof j.history === 'object' && !Array.isArray(j.history)) d.history = j.history;
+    if (j.copywritingDetail && typeof j.copywritingDetail === 'object') d.copywritingDetail = j.copywritingDetail;
+    else if (j.copywriting && typeof j.copywriting === 'object') d.copywritingDetail = j.copywriting;
+    if (Array.isArray(j.hanjaDetail)) d.hanjaDetail = j.hanjaDetail;
+    else if (Array.isArray(j.hanja)) d.hanjaDetail = j.hanja;
+    if (Array.isArray(j.tags)) d.tags = j.tags;
+    return d;
+  }
+
+  function applyJsonToForm() {
+    var raw = $('#json-paste').value.trim();
+    if (!raw) { toast('붙여넣은 JSON이 비어 있어요.'); return; }
+    var j;
+    try {
+      j = JSON.parse(raw);
+    } catch (err) {
+      toast('JSON 형식이 올바르지 않아요: ' + err.message);
+      return;
+    }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) {
+      toast('JSON 객체({ ... })를 붙여넣어 주세요.');
+      return;
+    }
+    var detail = detailFromPasted(j);
+    state.detail = Object.keys(detail).length ? detail : null;
+
+    // flat 필드
+    var noVal = j.no !== undefined ? j.no : j.day;
+    if (noVal !== undefined && !state.editingNo) $('#f-no').value = String(noVal);
+    if (j.date) $('#f-date').value = String(j.date).slice(0, 10);
+    if (j.title) $('#f-title').value = j.title;
+    if (j.subtitle) $('#f-subtitle').value = j.subtitle;
+    if (j.status) $('#f-status').value = j.status === 'published' ? 'published' : 'draft';
+
+    // 상세에서 파생되는 값
+    var derived = {};
+    if (detail.vocabs && detail.vocabs.length) {
+      derived.vocabTitle = detail.vocabs[0].title || '';
+      derived.vocabDesc = detail.vocabs[0].meaning || detail.vocabs[0].summary || '';
+    }
+    if (detail.history) {
+      derived.historyTitle = detail.history.title || '';
+      derived.historyDesc = detail.history.summary || detail.history.point || detail.history.meaning || '';
+    }
+    if (detail.copywritingDetail && Array.isArray(detail.copywritingDetail.items) && detail.copywritingDetail.items[0]) {
+      derived.copywriting = detail.copywritingDetail.items[0].text || '';
+    }
+    if (detail.hanjaDetail && detail.hanjaDetail.length) {
+      derived.hanja = detail.hanjaDetail.map(function (h) { return h && h.char ? h.char : ''; }).filter(Boolean).join(' · ');
+    }
+    if (!j.newsSummary && Array.isArray(detail.news) && detail.news[0]) {
+      derived.newsSummary = detail.news[0].subtitle || detail.news[0].title || '';
+    }
+
+    var map = {
+      newsSummary: '#f-newsSummary',
+      vocabTitle: '#f-vocabTitle',
+      vocabDesc: '#f-vocabDesc',
+      historyTitle: '#f-historyTitle',
+      historyDesc: '#f-historyDesc',
+      copywriting: '#f-copywriting',
+      hanja: '#f-hanja'
+    };
+    Object.keys(map).forEach(function (k) {
+      var val = j[k] !== undefined && j[k] !== null && typeof j[k] !== 'object' ? j[k] : derived[k];
+      if (val !== undefined && val !== '') $(map[k]).value = val;
+    });
+    // copywriting 이 문자열이면 그것도 반영
+    if (typeof j.copywriting === 'string' && j.copywriting) $('#f-copywriting').value = j.copywriting;
+    if (typeof j.hanja === 'string' && j.hanja) $('#f-hanja').value = j.hanja;
+
+    updateDetailSummary();
+    toast('✨ JSON을 붙여넣어 폼을 채웠어요!');
+  }
+
+  $('#btn-autofill').addEventListener('click', applyJsonToForm);
+
+  // ---------- PDF 드래그 앤 드롭 ----------
+  var dz = $('#dropzone');
+  var pdfInput = $('#f-pdf');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('drag'); });
+  });
+  dz.addEventListener('drop', function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    var file = files[0];
+    if (!/\.pdf$/i.test(file.name)) { toast('PDF 파일(.pdf)만 올려 주세요.'); return; }
+    state.droppedPdf = file;
+    try {
+      var dt = new DataTransfer();
+      dt.items.add(file);
+      pdfInput.files = dt.files;
+    } catch (err) { /* 파일 입력에 못 넣어도 state.droppedPdf 로 제출 */ }
+    updatePdfChip();
+  });
+  pdfInput.addEventListener('change', function () {
+    state.droppedPdf = null;
+    updatePdfChip();
+  });
+
+  // ---------- 제출 ----------
+  $('#issue-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    setMsg('');
+    var no = $('#f-no').value.trim();
+    var date = $('#f-date').value.trim();
+    var title = $('#f-title').value.trim();
+    if (!no || Number(no) < 1) { setMsg('호수(no)를 입력해 주세요.', 'err'); return; }
+    if (!date) { setMsg('발행일을 선택해 주세요.', 'err'); return; }
+    if (!title) { setMsg('제목을 입력해 주세요.', 'err'); return; }
+
+    var pdfFile = (pdfInput.files || [])[0] || state.droppedPdf;
+    if (!state.editingNo && !pdfFile) { setMsg('A4 PDF 파일을 선택해 주세요.', 'err'); return; }
+    if (pdfFile && !/\.pdf$/i.test(pdfFile.name)) { setMsg('PDF 파일(.pdf)만 업로드할 수 있어요.', 'err'); return; }
+
+    var fd = new FormData();
+    ['no', 'date', 'title', 'subtitle', 'newsSummary', 'vocabTitle', 'vocabDesc', 'historyTitle', 'historyDesc', 'copywriting', 'hanja', 'status'].forEach(function (id) {
+      fd.append(id, $('#f-' + id).value);
+    });
+    if (state.detail) fd.append('detailJson', JSON.stringify(state.detail));
+    if (pdfFile) fd.append('pdf', pdfFile, pdfFile.name);
+    var thumbFile = $('#f-thumb').files[0];
+    if (thumbFile) fd.append('thumb', thumbFile, thumbFile.name);
+    if ($('#f-removeThumb').checked) fd.append('removeThumb', '1');
+
+    var editing = state.editingNo;
+    var url = editing ? '/api/admin/issues/' + editing : '/api/admin/issues';
+    var method = editing ? 'PUT' : 'POST';
+
+    var saveBtn = $('#btn-save');
+    saveBtn.disabled = true;
+    saveBtn.textContent = '저장 중…';
+
+    api(url, { method: method, body: fd })
+      .then(function (rec) {
+        setMsg('✅ ' + (editing ? '제' + rec.no + '호를 수정했어요.' : '제' + rec.no + '호를 등록했어요.') +
+          (rec.status === 'published' ? ' (발행완료)' : ' (발행예정)'), 'ok');
+        toast('저장 완료!');
+        return loadList().then(function () { resetForm(true); });
+      })
+      .catch(function (err) {
+        setMsg('저장 실패: ' + err.message, 'err');
+      })
+      .finally(function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = state.editingNo ? '💾 수정 저장' : '💾 저장 (등록)';
+      });
+  });
+
+  $('#btn-reset').addEventListener('click', function () { resetForm(false); });
+  $('#btn-cancel-edit').addEventListener('click', function () { resetForm(false); });
+
+  // ---------- 목록 ----------
+  var allIssues = [];
+
+  function loadList() {
+    return api('/api/admin/issues').then(function (list) {
+      allIssues = Array.isArray(list) ? list : [];
+      renderList();
+      if (!state.editingNo && !$('#f-title').value) resetForm(false);
+    }).catch(function (err) {
+      $('#issue-list').innerHTML = '<p class="hint">목록을 불러오지 못했어요: ' + esc(err.message) + '</p>';
+    });
+  }
+
+  function renderList() {
+    var el = $('#issue-list');
+    $('#list-count').textContent = '(총 ' + allIssues.length + '호)';
+    if (!allIssues.length) {
+      el.innerHTML = '<p class="hint">아직 등록된 호가 없어요. 위에서 첫 호를 등록해 보세요.</p>';
+      return;
+    }
+    el.innerHTML = allIssues.map(function (i) {
+      var pub = i.status === 'published';
+      return '<div class="issue-row" data-no="' + esc(i.no) + '">'
+        + '<div class="issue-main">'
+        + '  <div class="issue-line1">'
+        + '    <span>No. ' + pad2(i.no) + ' · 제' + esc(i.no) + '호</span>'
+        + '    <span>' + esc(i.date || '') + '</span>'
+        + '    <span class="pill ' + (pub ? 'pub' : 'draft') + '">' + (pub ? '✅ 발행완료' : '📝 발행예정') + '</span>'
+        + '  </div>'
+        + '  <div class="issue-line2">' + esc(i.title || '') + '</div>'
+        + '  <div class="issue-line3">' + esc(i.pdfUrl || 'PDF 없음') + '</div>'
+        + '</div>'
+        + '<div class="issue-btns">'
+        + '  <button class="btn btn-sm" type="button" data-act="edit" data-no="' + esc(i.no) + '">✏️ 수정</button>'
+        + (i.pdfUrl ? '  <a class="btn btn-sm" href="' + esc(i.pdfUrl) + '" target="_blank" rel="noopener">📄 PDF</a>' : '')
+        + (pub ? '  <a class="btn btn-sm" href="/issues/' + esc(i.no) + '" target="_blank" rel="noopener">👀 보기</a>' : '')
+        + '  <button class="btn btn-sm ' + (pub ? '' : 'btn-green') + '" type="button" data-act="toggle" data-no="' + esc(i.no) + '">' + (pub ? '⏸ 임시저장' : '▶ 발행') + '</button>'
+        + '  <button class="btn btn-sm btn-danger" type="button" data-act="delete" data-no="' + esc(i.no) + '">🗑 삭제</button>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  $('#issue-list').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var no = Number(btn.getAttribute('data-no'));
+    var issue = allIssues.filter(function (i) { return i.no === no; })[0];
+    if (!issue) return;
+
+    if (act === 'edit') { startEdit(issue); return; }
+
+    if (act === 'toggle') {
+      var next = issue.status === 'published' ? 'draft' : 'published';
+      btn.disabled = true;
+      api('/api/admin/issues/' + no, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: next })
+      }).then(function () {
+        toast(next === 'published' ? '제' + no + '호를 발행했습니다.' : '제' + no + '호를 임시저장으로 바꿨습니다.');
+        return loadList();
+      }).catch(function (err) {
+        toast('변경 실패: ' + err.message);
+        btn.disabled = false;
+      });
+      return;
+    }
+
+    if (act === 'delete') {
+      var ok = window.confirm('제' + no + '호 「' + (issue.title || '') + '」를 정말 삭제할까요?\n연결된 PDF 파일도 함께 지워지며 되돌릴 수 없습니다.');
+      if (!ok) return;
+      btn.disabled = true;
+      api('/api/admin/issues/' + no, { method: 'DELETE' })
+        .then(function () {
+          toast('제' + no + '호를 삭제했습니다.');
+          if (state.editingNo === no) resetForm(false);
+          return loadList();
+        }).catch(function (err) {
+          toast('삭제 실패: ' + err.message);
+          btn.disabled = false;
+        });
+    }
+  });
+
+  function startEdit(issue) {
+    resetForm(true);
+    state.editingNo = issue.no;
+    state.detail = null;
+    var d = {};
+    if (Array.isArray(issue.news) && issue.news.length) d.news = issue.news;
+    if (Array.isArray(issue.vocabs) && issue.vocabs.length) d.vocabs = issue.vocabs;
+    if (issue.history && typeof issue.history === 'object') d.history = issue.history;
+    if (issue.copywritingDetail && typeof issue.copywritingDetail === 'object') d.copywritingDetail = issue.copywritingDetail;
+    if (Array.isArray(issue.hanjaDetail) && issue.hanjaDetail.length) d.hanjaDetail = issue.hanjaDetail;
+    if (Array.isArray(issue.tags) && issue.tags.length) d.tags = issue.tags;
+    state.detail = Object.keys(d).length ? d : null;
+
+    $('#f-no').value = String(issue.no);
+    $('#f-no').readOnly = true;
+    $('#f-date').value = issue.date || '';
+    $('#f-title').value = issue.title || '';
+    $('#f-subtitle').value = issue.subtitle || '';
+    $('#f-newsSummary').value = issue.newsSummary || '';
+    $('#f-vocabTitle').value = issue.vocabTitle || '';
+    $('#f-vocabDesc').value = issue.vocabDesc || '';
+    $('#f-historyTitle').value = issue.historyTitle || '';
+    $('#f-historyDesc').value = issue.historyDesc || '';
+    $('#f-copywriting').value = issue.copywriting || '';
+    $('#f-hanja').value = issue.hanja || '';
+    $('#f-status').value = issue.status === 'published' ? 'published' : 'draft';
+
+    $('#edit-banner').classList.add('show');
+    $('#edit-banner-text').textContent = '✏️ 제' + issue.no + '호 수정 중 — 저장하면 기존 내용이 바뀝니다.';
+    $('#form-title').textContent = '✏️ 제' + issue.no + '호 수정';
+    $('#btn-save').textContent = '💾 수정 저장';
+    updateDetailSummary();
+    updatePdfChip();
+    setMsg('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------- 시작 ----------
+  if (getToken()) showAdmin(); else showLogin('');
+})();
+</script>
+</body>
+</html>

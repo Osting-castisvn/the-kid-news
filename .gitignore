@@ -1,0 +1,19 @@
+# 의존성
+node_modules/
+
+# 비밀·로컬 환경 파일 (.env.example 만 커밋)
+.env
+
+# 스크립트 임시 캐시
+scripts/.crop_cache/
+
+# OS / 에디터
+.DS_Store
+*.swp
+Thumbs.db
+.vscode/
+
+# 로그 / PID
+*.log
+*.pid
+data/*.tmp
