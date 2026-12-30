@@ -1,4 +1,7 @@
-/* THE KID NEWS — 호 상세 페이지(issue.html / /issues/:no) 스크립트 */
+/* THE KID NEWS — 호 상세 페이지(issue.html / /issues/:no) 스크립트
+   웹 템플릿은 scripts/make_public_pdf.py 의 A4 3장 구성과 같은 순서로 렌더링한다.
+   1장 어린이 뉴스(2열 카드) · 2장 어휘(뜻 → 좌측 사이드바 + 우측 4컷 만화 → 한 줄 정리) + 한국사 인물
+   · 3장 필사(흐린 글자 따라 쓰기 + 빈 칸에 혼자 써 보기) + 8급 한자(따라 쓰기 격자) */
 (function () {
   'use strict';
 
@@ -35,6 +38,29 @@
     toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
 
+  function normalizeImg(u) {
+    if (!u) return '';
+    u = String(u).trim();
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    if (u.charAt(0) === '/') return u;
+    return '/images/issues/' + u.replace(/^images\/issues\//, '');
+  }
+
+  // 호 대표 이미지: 업로드 썸네일 → 첫 뉴스 그림 → 첫 어휘 그림 → 한국사 그림 → dayN_news1.jpg
+  function issueCover(issue) {
+    if (!issue) return '';
+    if (issue.thumbUrl) return normalizeImg(issue.thumbUrl);
+    if (issue.coverUrl) return normalizeImg(issue.coverUrl);
+    var news = Array.isArray(issue.news) ? issue.news : [];
+    if (news[0] && news[0].image) return normalizeImg(news[0].image);
+    var vocabs = Array.isArray(issue.vocabs) ? issue.vocabs : [];
+    if (vocabs[0] && vocabs[0].image) return normalizeImg(vocabs[0].image);
+    if (issue.history && issue.history.image) return normalizeImg(issue.history.image);
+    if (issue.no) return '/images/issues/day' + issue.no + '_news1.jpg';
+    return '';
+  }
+
   function getIssueNo() {
     var m = window.location.pathname.match(/\/issues\/(\d+)/);
     if (m) return m[1];
@@ -42,37 +68,45 @@
     return q && /^\d+$/.test(q) ? q : '';
   }
 
+  function issueBadge(issue, category) {
+    var no = issue && issue.no ? String(issue.no) : '';
+    var mast = no ? '<span class="issue-badge-mast">THE KID NEWS 제' + esc(no) + '호</span>' : '';
+    var cat = '<span class="issue-badge-cat">' + esc(category || '어린이 뉴스') + '</span>';
+    return '<div class="issue-badge">' + mast + cat + '</div>';
+  }
+
   // ---------- 섹션 렌더링 ----------
 
-  function newsSection(news) {
+  // 1장 — 오늘의 어린이 뉴스 (PC 2열 카드)
+  // 카드 순서: 카테고리 배지 → 제목 → 부제 → 본문 → 그림 → 핵심 단어 → 💭 생각 톡톡!
+  function newsSection(news, issue) {
     if (!Array.isArray(news) || !news.length) return '';
     var cards = news.map(function (n) {
       n = n || {};
       var kw = Array.isArray(n.keywords) && n.keywords.length
-        ? '<ul class="chips" aria-label="핵심 단어">' + n.keywords.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>'
+        ? '<div class="keywords-box">'
+          + '<strong class="keywords-title">핵심 단어</strong>'
+          + '<ul class="chips" aria-label="핵심 단어">' + n.keywords.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>'
+          + '</div>'
         : '';
       var figure = n.image
-        ? '<figure class="card-figure"><img src="' + esc(n.image) + '" alt="' + esc(n.title || '뉴스 그림') + '" loading="lazy"></figure>'
+        ? '<figure class="card-figure"><img src="' + esc(normalizeImg(n.image)) + '" alt="' + esc(n.title || '뉴스 그림') + '" loading="lazy"></figure>'
         : '';
       return [
-        '<article class="card">',
-        '  <div class="news-layout">',
-        '    <div>',
-        n.category ? '      <span class="card-kicker">' + esc(n.category) + '</span>' : '',
-        '      <h3 class="card-title">' + esc(n.title || '') + '</h3>',
-        n.subtitle ? '      <p class="card-subtitle">' + esc(n.subtitle) + '</p>' : '',
-        n.body ? '      <p class="card-text">' + nl2br(n.body) + '</p>' : '',
-        '      ' + kw,
-        n.question ? '      <div class="info-box"><strong>💭 생각 톡톡!</strong> ' + esc(n.question) + '</div>' : '',
-        '    </div>',
-        '    ' + figure,
-        '  </div>',
+        '<article class="card news-card">',
+        '  ' + issueBadge(issue, n.category || '어린이 뉴스'),
+        '  <h3 class="card-title">' + esc(n.title || '') + '</h3>',
+        n.subtitle ? '  <p class="card-subtitle">' + esc(n.subtitle) + '</p>' : '',
+        n.body ? '  <p class="card-text">' + nl2br(n.body) + '</p>' : '',
+        figure ? '  ' + figure : '',
+        kw ? '  ' + kw : '',
+        n.question ? '  <div class="info-box question-box"><strong>💭 생각 톡톡!</strong> ' + esc(n.question) + '</div>' : '',
         '</article>'
       ].filter(Boolean).join('\n');
     }).join('\n');
     return '<section class="editorial" id="sec-news">'
       + '<div class="editorial-head"><span class="corner-tag">🗞️ 어린이 뉴스</span><h2>오늘의 어린이 뉴스</h2></div>'
-      + cards + '</section>';
+      + '<div class="news-grid">' + cards + '</div></section>';
   }
 
   function breakdownHtml(items) {
@@ -109,11 +143,13 @@
     return '<div class="speeches" aria-label="4컷 만화 대사">' + rows + '</div>';
   }
 
+  // 2×2 4컷 만화 — 각 컷 내부 순서는 PDF와 같이 위에서부터
+  // 1. 줄거리 텍스트 → 좌/우 말풍선 → 그림(1/4 크롭)
   function comicGridHtml(v) {
     var panels = Array.isArray(v.panels) ? v.panels : [];
     var speeches = Array.isArray(v.speeches) ? v.speeches : [];
-    var count = Math.max(panels.length, speeches.length, 4);
-    if (!v.image || count !== 4) return '';
+    var maxLen = Math.max(panels.length, speeches.length);
+    if (!v.image || maxLen === 0 || maxLen > 4) return '';
     var cells = [];
     for (var i = 0; i < 4; i++) {
       var sp = speeches[i] || {};
@@ -127,96 +163,161 @@
       }
       cells.push(
         '<div class="comic-cell">'
-        + '<div class="comic-cell-stage">'
-        + '<img class="comic-quad q' + i + '" src="' + esc(v.image) + '" alt="' + esc((v.title || '') + ' ' + (i + 1) + '컷') + '" loading="lazy">'
-        + '<span class="comic-badge">' + (i + 1) + '</span>'
-        + '</div>'
+        + '<p class="comic-cell-caption"><span class="comic-cell-num">' + (i + 1) + '.</span> ' + esc(caption) + '</p>'
         + speechRow
-        + (caption ? '<p class="comic-cell-caption">' + esc(caption) + '</p>' : '')
+        + '<div class="comic-cell-stage">'
+        + '<img class="comic-quad q' + i + '" src="' + esc(normalizeImg(v.image)) + '" alt="' + esc((v.title || '') + ' ' + (i + 1) + '컷') + '" loading="lazy">'
+        + '</div>'
         + '</div>'
       );
     }
     return '<div class="comic-grid-4" aria-label="4컷 만화">' + cells.join('') + '</div>';
   }
 
-  function vocabCard(v) {
+  // 어휘 · 옛 한국사(포스터형) 공통 카드
+  // 순서: 배지 → 제목/부제 → 뜻 박스 → [좌측 사이드바 + 우측 4컷 만화] → 오늘의 한 줄 정리!
+  function posterCard(v, opts) {
     v = v || {};
+    opts = opts || {};
     var parts = [];
-    if (v.type) parts.push('<span class="card-kicker">' + esc(v.type) + '</span>');
-    parts.push('<h3 class="card-title">' + esc(v.title || '') + '</h3>');
-    if (v.subtitle) parts.push('<p class="card-subtitle">' + esc(v.subtitle) + '</p>');
-    var has4Cut = !!(v.image && ((Array.isArray(v.panels) && v.panels.length === 4) || (Array.isArray(v.speeches) && v.speeches.length === 4)));
-    if (has4Cut) {
-      parts.push(comicGridHtml(v));
-    } else if (v.image) {
-      parts.push('<figure class="card-figure"><img src="' + esc(v.image) + '" alt="' + esc((v.title || '') + ' 4컷 만화') + '" loading="lazy"></figure>');
+    var head = '<div class="poster-head">'
+      + issueBadge(opts.issue, opts.category || v.type || '오늘의 어휘')
+      + (opts.issue && opts.issue.date ? '<span class="poster-date">' + esc(opts.issue.date) + '</span>' : '')
+      + '</div>';
+    parts.push(head);
+    if (v.title) parts.push('<h3 class="card-title poster-title">' + esc(v.title) + '</h3>');
+    if (v.subtitle) parts.push('<p class="card-subtitle poster-subtitle">' + esc(v.subtitle) + '</p>');
+    if (v.meaning) parts.push('<div class="info-box meaning-box"><strong>뜻</strong> ' + nl2br(v.meaning) + '</div>');
+
+    var hasComic = !!(v.image && ((Array.isArray(v.panels) && v.panels.length) || (Array.isArray(v.speeches) && v.speeches.length)));
+    var side = [];
+    var bdTitle = v.breakdownTitle || '핵심 개념';
+    if (Array.isArray(v.breakdown) && v.breakdown.length) {
+      side.push('<div class="side-box"><div class="side-title">' + esc(bdTitle) + '</div>' + breakdownHtml(v.breakdown) + '</div>');
     }
-    if (v.meaning) parts.push('<div class="info-box"><strong>뜻</strong> ' + nl2br(v.meaning) + '</div>');
-    if (v.breakdownTitle || (Array.isArray(v.breakdown) && v.breakdown.length)) {
-      parts.push((v.breakdownTitle ? '<p class="section-note" style="margin:10px 0 2px;font-weight:800;color:var(--amber);">' + esc(v.breakdownTitle) + '</p>' : '') + breakdownHtml(v.breakdown));
+    if (v.example) {
+      side.push('<div class="side-box"><div class="side-title">예문 · 예시</div><p class="side-text">' + nl2br(v.example) + '</p></div>');
     }
-    if (!has4Cut) {
-      parts.push(panelsHtml(v.panels));
-      parts.push(speechesHtml(v.speeches));
+    if (v.lesson) {
+      side.push('<div class="side-box"><div class="side-title">교훈 · 포인트</div><p class="side-text">' + nl2br(v.lesson) + '</p></div>');
     }
-    if (v.example) parts.push('<div class="info-box plain"><strong>예문 · 예시</strong> ' + nl2br(v.example) + '</div>');
-    if (v.lesson) parts.push('<div class="info-box green"><strong>교훈 · 포인트</strong> ' + nl2br(v.lesson) + '</div>');
-    if (v.summary) parts.push('<p class="summary-line">오늘의 한 줄 정리! ' + esc(v.summary) + '</p>');
-    return '<article class="card">' + parts.filter(Boolean).join('\n') + '</article>';
+
+    var right = '';
+    if (hasComic) {
+      right = comicGridHtml(v);
+    }
+    if (!right && v.image) {
+      right = '<figure class="card-figure"><img src="' + esc(normalizeImg(v.image)) + '" alt="' + esc((v.title || '') + ' 그림') + '" loading="lazy"></figure>';
+    }
+    if (!hasComic) {
+      // 4컷 배열이 없거나 4칸을 넘는 예전 데이터는 목록으로라도 보여 준다
+      if (Array.isArray(v.panels) && v.panels.length) right += panelsHtml(v.panels);
+      if (Array.isArray(v.speeches) && v.speeches.length) right += speechesHtml(v.speeches);
+    }
+
+    if (side.length || right) {
+      parts.push('<div class="poster-body">'
+        + (side.length ? '<aside class="poster-side">' + side.join('') + '</aside>' : '')
+        + '<div class="poster-main">' + right + '</div>'
+        + '</div>');
+    }
+    if (v.summary) parts.push('<p class="summary-line"><strong>오늘의 한 줄 정리!</strong> ' + esc(v.summary) + '</p>');
+    return '<article class="card poster-card">' + parts.filter(Boolean).join('\n') + '</article>';
   }
 
-  function vocabSection(vocabs) {
+  function vocabSection(vocabs, issue) {
     if (!Array.isArray(vocabs) || !vocabs.length) return '';
     var single = vocabs.length === 1;
+    var heading = single ? '오늘의 어휘 · ' + esc(vocabs[0].type || '한 마디') : '오늘의 어휘와 표현';
+    var cards = vocabs.map(function (v) {
+      return posterCard(v, { issue: issue, category: (v && (v.type || issue.vocabType)) || '오늘의 어휘' });
+    }).join('\n');
     return '<section class="editorial" id="sec-vocab">'
-      + '<div class="editorial-head"><span class="corner-tag">📚 오늘의 어휘</span><h2>' + (single ? '오늘의 어휘 · ' + esc(vocabs[0].type || '한 마디') : '오늘의 어휘와 표현') + '</h2></div>'
-      + vocabs.map(vocabCard).join('\n')
+      + '<div class="editorial-head"><span class="corner-tag">📚 오늘의 어휘</span><h2>' + heading + '</h2></div>'
+      + cards
       + '</section>';
   }
 
-  function historySection(h) {
-    if (!h || typeof h !== 'object') return '';
+  // 2장 아래 — 한국사 인물 (기사형)
+  // 좌측: 시대 + 본문 + 꼭 기억할 포인트 + 대표 업적 / 우측: 그림 / 하단: 오늘의 한 줄 정리!
+  function historyArticleCard(h, issue) {
     var parts = [];
-    parts.push('<h3 class="card-title">' + esc(h.title || '') + '</h3>');
-    if (h.subtitle) parts.push('<p class="card-subtitle">' + esc(h.subtitle) + '</p>');
-    if (h.era) parts.push('<div class="info-box"><strong>시대</strong> ' + esc(h.era) + '</div>');
-    if (h.meaning) parts.push('<div class="info-box"><strong>한 줄 소개</strong> ' + nl2br(h.meaning) + '</div>');
+    parts.push('<div class="poster-head">'
+      + issueBadge(issue, '한국사 인물')
+      + (issue && issue.date ? '<span class="poster-date">' + esc(issue.date) + '</span>' : '')
+      + '</div>');
+    parts.push('<h3 class="card-title poster-title">' + esc(h.title || '') + '</h3>');
+    if (h.subtitle) parts.push('<p class="card-subtitle poster-subtitle">' + esc(h.subtitle) + '</p>');
 
+    // 좌측: 시대 + 본문 + 꼭 기억할 포인트 + 대표 업적 / 우측: 그림
+    var left = [];
+    if (h.era) left.push('<div class="info-box era-box"><strong>시대</strong> ' + esc(h.era) + '</div>');
+    if (h.story) left.push('<p class="card-text history-story">' + nl2br(h.story) + '</p>');
+    if (h.point) left.push('<div class="info-box point-box"><strong>꼭 기억할 포인트</strong> ' + nl2br(h.point) + '</div>');
+    var achs = (Array.isArray(h.achievements) && h.achievements.length) ? h.achievements : (Array.isArray(h.breakdown) ? h.breakdown : []);
+    if (achs.length) {
+      var listTitle = h.achievements && h.achievements.length ? '대표 업적과 주요 내용' : (h.breakdownTitle || '대표 업적');
+      left.push('<div class="achievement-box"><div class="side-title">' + esc(listTitle) + '</div>' + breakdownHtml(achs) + '</div>');
+    }
     var figure = h.image
-      ? '<figure class="card-figure"><img src="' + esc(h.image) + '" alt="' + esc((h.title || '한국사 인물') + ' 그림') + '" loading="lazy"></figure>'
+      ? '<figure class="card-figure history-figure"><img src="' + esc(normalizeImg(h.image)) + '" alt="' + esc((h.title || '한국사 인물') + ' 그림') + '" loading="lazy"></figure>'
       : '';
-    var bodyText = '';
-    if (h.story) bodyText += '<p class="card-text">' + nl2br(h.story) + '</p>';
-    if (h.example) bodyText += '<div class="info-box plain"><strong>핵심 키워드</strong> ' + esc(h.example) + '</div>';
-    if (h.point) bodyText += '<div class="info-box"><strong>꼭 기억할 포인트</strong> ' + nl2br(h.point) + '</div>';
+    parts.push('<div class="history-layout">'
+      + '<div class="history-main">' + left.join('\n') + '</div>'
+      + (figure ? '<div class="history-side">' + figure + '</div>' : '')
+      + '</div>');
+    if (h.summary) parts.push('<p class="summary-line"><strong>오늘의 한 줄 정리!</strong> ' + esc(h.summary) + '</p>');
+    return '<article class="card history-card">' + parts.filter(Boolean).join('\n') + '</article>';
+  }
 
-    if (figure || bodyText) {
-      parts.push('<div class="news-layout" style="margin-top:8px;"><div>' + bodyText + '</div>' + figure + '</div>');
-    }
-
-    var listTitle = h.achievements && h.achievements.length ? '대표 업적과 주요 내용' : (h.breakdownTitle || '');
-    var listItems = (h.achievements && h.achievements.length) ? h.achievements : h.breakdown;
-    if (Array.isArray(listItems) && listItems.length) {
-      parts.push((listTitle ? '<p class="section-note" style="margin:12px 0 2px;font-weight:800;color:var(--amber);">' + esc(listTitle) + '</p>' : '') + breakdownHtml(listItems));
-    }
-    parts.push(panelsHtml(h.panels));
-    parts.push(speechesHtml(h.speeches));
-    if (h.lesson) parts.push('<div class="info-box green"><strong>교훈 · 포인트</strong> ' + nl2br(h.lesson) + '</div>');
-    if (h.summary) parts.push('<p class="summary-line">오늘의 한 줄 정리! ' + esc(h.summary) + '</p>');
-
+  function historySection(h, issue) {
+    if (!h || typeof h !== 'object') return '';
+    var isArticle = h.style === 'article' || !!h.story;
+    var card = isArticle
+      ? historyArticleCard(h, issue)
+      : posterCard(h, { issue: issue, category: '한국사 인물' });
     return '<section class="editorial" id="sec-history">'
       + '<div class="editorial-head"><span class="corner-tag">🏯 한국사 인물</span><h2>한국사 인물 이야기</h2></div>'
-      + '<article class="card">' + parts.filter(Boolean).join('\n') + '</article>'
+      + card
       + '</section>';
   }
 
-  function manuscriptGrid(text) {
-    var chars = Array.from(String(text || '')).slice(0, 120);
-    if (!chars.length) return '';
-    var cells = chars.map(function (ch) {
-      return '<span>' + (ch === ' ' ? '' : esc(ch)) + '</span>';
-    }).join('');
-    return '<div class="copywriting-grid" aria-hidden="true">' + cells + '</div>';
+  // 3장 위 — 오늘의 필사 (10열 원고지)
+  // 1. 흐린 글자 따라 쓰기 + 2. 빈 칸에 혼자 써 보기 두 세트
+  function manuscriptRows(text) {
+    var chars = Array.from(String(text || ''));
+    return Math.max(2, Math.min(4, Math.ceil(chars.length / 10)));
+  }
+
+  function manuscriptGrid(text, faint, rows) {
+    var chars = Array.from(String(text || '')).slice(0, rows * 10);
+    var out = [];
+    for (var i = 0; i < rows * 10; i++) {
+      var ch = chars[i];
+      var isChar = faint && ch && ch !== ' ';
+      out.push('<span class="' + (isChar ? 'trace-char' : 'blank-cell') + '">' + (isChar ? esc(ch) : '') + '</span>');
+    }
+    return '<div class="copywriting-grid" aria-hidden="true">' + out.join('') + '</div>';
+  }
+
+  function copywritingCard(detail, item) {
+    var rows = manuscriptRows(item.text);
+    return '<article class="card copywriting-card">'
+      + '<h3 class="copywriting-title">' + esc((detail && detail.title) || '오늘의 필사 문장') + '</h3>'
+      + ((detail && detail.subtitle) ? '<p class="copywriting-subtitle">' + esc(detail.subtitle) + '</p>' : '')
+      + '<div class="quote-box">'
+      + '<div class="copywriting-label">' + esc(item.label || '오늘의 문장') + '</div>'
+      + '<div class="copywriting-text">' + esc(item.text) + '</div>'
+      + '</div>'
+      + '<div class="manuscript-set">'
+      + '<div class="manuscript-label trace-label">1. 흐린 글자 따라 쓰기</div>'
+      + manuscriptGrid(item.text, true, rows)
+      + '</div>'
+      + '<div class="manuscript-set">'
+      + '<div class="manuscript-label blank-label">2. 빈 칸에 혼자 써 보기</div>'
+      + manuscriptGrid(item.text, false, rows)
+      + '</div>'
+      + '</article>';
   }
 
   function copywritingSection(detail, flatText) {
@@ -230,38 +331,57 @@
     }
     if (!items.length) return '';
 
-    var boxes = items.map(function (it) {
-      return '<div class="copywriting-box" style="margin-bottom:12px;">'
-        + '<div class="copywriting-label">' + esc(it.label) + '</div>'
-        + '<div class="copywriting-text">' + esc(it.text) + '</div>'
-        + manuscriptGrid(it.text)
-        + '</div>';
-    }).join('');
+    var cards;
+    if (items.length === 1) {
+      cards = copywritingCard(detail, items[0]);
+    } else {
+      cards = '<article class="card copywriting-card">'
+        + '<h3 class="copywriting-title">' + esc((detail && detail.title) || '오늘의 필사 문장') + '</h3>'
+        + ((detail && detail.subtitle) ? '<p class="copywriting-subtitle">' + esc(detail.subtitle) + '</p>' : '')
+        + items.map(function (it) {
+          var rows = manuscriptRows(it.text);
+          return '<div class="manuscript-set">'
+            + '<div class="copywriting-label">' + esc(it.label) + '</div>'
+            + '<div class="copywriting-text">' + esc(it.text) + '</div>'
+            + manuscriptGrid(it.text, true, rows)
+            + '</div>';
+        }).join('')
+        + '</article>';
+    }
 
     return '<section class="editorial" id="sec-copywriting">'
       + '<div class="editorial-head"><span class="corner-tag">✍️ 오늘의 필사</span><h2>' + esc((detail && detail.title) || '오늘의 필사 문장') + '</h2></div>'
-      + '<article class="card">'
-      + ((detail && detail.subtitle) ? '<p class="card-subtitle">' + esc(detail.subtitle) + '</p>' : '')
-      + boxes
-      + '</article></section>';
+      + cards
+      + '</section>';
+  }
+
+  // 3장 아래 — 오늘의 8급 한자 (PC 2열 카드 + 따라 쓰기 격자)
+  function hanjaCard(h) {
+    h = h || {};
+    var ch = String(h.char || '');
+    var cells = '<span class="hanja-practice-cell faint" aria-hidden="true">' + esc(ch) + '</span>';
+    for (var i = 0; i < 9; i++) cells += '<span class="hanja-practice-cell"></span>';
+    return '<div class="hanja-card">'
+      + '<div class="hanja-char-row">'
+      + '<div class="hanja-char">' + esc(ch) + '</div>'
+      + '<div class="hanja-ghost" aria-hidden="true">' + esc(ch) + '</div>'
+      + '</div>'
+      + '<div class="hanja-reading">' + esc(h.reading || '') + (h.strokes ? ' <span class="hanja-strokes">(' + esc(h.strokes) + '획)</span>' : '') + '</div>'
+      + (h.tip ? '<p class="hanja-tip"><strong>팁</strong> ' + esc(h.tip) + '</p>' : '')
+      + (h.words ? '<p class="hanja-words"><strong>단어</strong> ' + esc(h.words) + '</p>' : '')
+      + '<div class="hanja-practice" aria-label="' + esc(ch) + ' 따라 쓰기">' + cells + '</div>'
+      + '</div>';
   }
 
   function hanjaSection(list, flatHanja) {
-    var cards = [];
+    var arr = [];
     if (Array.isArray(list) && list.length) {
-      cards = list.map(function (h) {
-        h = h || {};
-        return '<div class="hanja-card">'
-          + '<div class="hanja-char">' + esc(h.char || '') + '</div>'
-          + '<div class="hanja-reading">' + esc(h.reading || '') + (h.strokes ? ' (' + esc(h.strokes) + '획)' : '') + '</div>'
-          + (h.tip ? '<p><strong>팁</strong> ' + esc(h.tip) + '</p>' : '')
-          + (h.words ? '<p class="hanja-words"><strong>단어</strong> ' + esc(h.words) + '</p>' : '')
-          + '</div>';
-      }).join('');
+      arr = list;
     } else if (flatHanja) {
-      cards = '<div class="hanja-card"><div class="hanja-char">' + esc(flatHanja) + '</div></div>';
+      arr = String(flatHanja).split(/[·,\s]+/).filter(Boolean).map(function (c) { return { char: c }; });
     }
-    if (!cards) return '';
+    if (!arr.length) return '';
+    var cards = arr.map(hanjaCard).join('');
     return '<section class="editorial" id="sec-hanja">'
       + '<div class="editorial-head"><span class="corner-tag">🈴 8급 한자</span><h2>오늘의 8급 한자</h2></div>'
       + '<div class="hanja-grid">' + cards + '</div>'
@@ -292,21 +412,6 @@
     return '<section class="editorial" id="sec-overview">'
       + '<div class="editorial-head"><span class="corner-tag">📋 한눈에 보기</span><h2>이 번 호의 코너</h2></div>'
       + '<article class="card">' + rows.join('') + '</article></section>';
-  }
-
-  function pdfSection(issue) {
-    if (!issue.pdfUrl) return '';
-    var url = issue.pdfUrl;
-    return '<section class="editorial" id="pdf-section">'
-      + '<div class="editorial-head"><span class="corner-tag">📄 A4 PDF</span><h2>신문 PDF로 보기</h2></div>'
-      + '<div class="pdf-viewer">'
-      + '<iframe src="' + esc(url) + '#view=FitH" title="THE KID NEWS 제' + esc(issue.no) + '호 A4 PDF 미리보기" loading="lazy"></iframe>'
-      + '<div class="pdf-viewer-foot">'
-      + '<a class="btn btn-accent" href="' + esc(url) + '" download>⬇️ A4 PDF 다운로드</a>'
-      + '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">📄 새 탭에서 PDF 열기</a>'
-      + '</div></div>'
-      + '<p class="section-note" style="margin-top:8px;">모바일에서는 PDF 미리보기가 보이지 않을 수 있어요. 위 버튼으로 PDF를 새 탭에서 열거나 다운로드해 주세요.</p>'
-      + '</section>';
   }
 
   // ---------- SEO (정적 파일로 열린 경우 보완) ----------
@@ -365,14 +470,14 @@
       open.hidden = true;
     }
 
+    // 하단 중복 PDF 섹션 없이 본문 코너만 렌더링한다 (PDF 버튼은 상단 action-bar 유지)
     var html = [
-      newsSection(issue.news),
-      vocabSection(issue.vocabs),
-      historySection(issue.history),
+      newsSection(issue.news, issue),
+      vocabSection(issue.vocabs, issue),
+      historySection(issue.history, issue),
       copywritingSection(issue.copywritingDetail, issue.copywriting),
       hanjaSection(issue.hanjaDetail, issue.hanja),
-      flatOverviewSection(issue),
-      pdfSection(issue)
+      flatOverviewSection(issue)
     ].join('\n');
     $('#issue-sections').innerHTML = html;
 
@@ -384,9 +489,14 @@
     setMeta('og:title', t, 'property');
     setMeta('og:description', desc, 'property');
     setMeta('og:url', window.location.origin + '/issues/' + issue.no, 'property');
-    if (issue.thumbUrl || (issue.news && issue.news[0] && issue.news[0].image)) {
-      setMeta('og:image', window.location.origin + (issue.thumbUrl || issue.news[0].image), 'property');
+    var cover = issueCover(issue);
+    if (cover) {
+      var abs = /^https?:\/\//i.test(cover) ? cover : window.location.origin + cover;
+      setMeta('og:image', abs, 'property');
+      setMeta('twitter:image', abs);
     }
+    setMeta('twitter:title', t);
+    setMeta('twitter:description', desc);
     setCanonical(window.location.origin + '/issues/' + issue.no);
   }
 

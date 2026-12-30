@@ -250,8 +250,33 @@ input, textarea, select { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .issue-date { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.featured-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.featured-body.has-cover { align-items: center; }
+@media (min-width: 760px) {
+  .featured-body.has-cover { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+}
+.featured-copy { min-width: 0; }
+.featured-cover {
+  margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.featured-cover img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
 .featured-title {
-  margin: 14px 0 6px;
+  margin: 0 0 6px;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(24px, 5vw, 36px);
@@ -266,7 +291,7 @@ input, textarea, select { font: inherit; color: inherit; }
   color: var(--amber);
 }
 .featured-summary {
-  margin: 0 0 16px;
+  margin: 12px 0 16px;
   font-size: 15.5px;
   color: #3D362E;
   line-height: 1.7;
@@ -319,6 +344,19 @@ input, textarea, select { font: inherit; color: inherit; }
   transition: transform 0.08s ease;
 }
 .issue-card:hover { transform: translateY(-2px); }
+.issue-card-thumb {
+  margin: -4px 0 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.issue-card-thumb img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
 .issue-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .issue-card-title {
   margin: 2px 0 0;
@@ -516,6 +554,119 @@ input, textarea, select { font: inherit; color: inherit; }
   .news-layout .card-figure { margin: 0; }
 }
 
+/* 1장 — 오늘의 어린이 뉴스 (PC 2열 카드) */
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 860px) {
+  .news-grid { grid-template-columns: repeat(2, 1fr); align-items: start; }
+}
+.news-grid .card + .card { margin-top: 0; }
+.news-card { display: flex; flex-direction: column; gap: 0; }
+.issue-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  align-self: flex-start;
+  background: #1E293B;
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+.issue-badge-mast { font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; }
+.issue-badge-cat { font-size: 13px; font-weight: 800; color: #FACC15; }
+.news-card .card-title { font-size: clamp(21px, 2.6vw, 26px); }
+.news-card .card-figure { margin: 4px 0 12px; }
+.keywords-box {
+  background: #FFF9EC;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 10px;
+}
+.keywords-title { display: block; font-size: 13px; color: #9A3412; margin-bottom: 2px; }
+.keywords-box .chips { margin: 4px 0 0; }
+.question-box {
+  background: var(--amber-soft);
+  border: 1.5px solid #D97706;
+  color: #78350F;
+  font-weight: 700;
+  margin: auto 0 0;
+}
+.question-box strong { color: #78350F; }
+
+/* 2장 — 어휘 · 한국사 포스터형 카드 */
+.poster-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.poster-head .issue-badge { margin-bottom: 0; }
+.poster-date { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; padding-top: 4px; }
+.poster-title { text-align: center; margin: 4px 0 2px; color: var(--deep); }
+.poster-subtitle { text-align: center; margin: 0 0 8px; }
+.meaning-box {
+  background: var(--accent-soft);
+  border: 1.5px solid #F59E0B;
+  color: var(--ink);
+}
+.meaning-box strong { color: var(--deep); }
+.poster-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (min-width: 860px) {
+  .poster-body { grid-template-columns: 230px minmax(0, 1fr); align-items: start; }
+}
+.poster-side { display: flex; flex-direction: column; gap: 10px; }
+.side-box {
+  background: #FFF9EC;
+  border: 1.5px solid #E5D4B3;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.side-title { font-size: 13px; font-weight: 800; color: #9A3412; margin-bottom: 4px; }
+.side-text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink); }
+.side-box .breakdown-list { margin: 4px 0 0; grid-template-columns: 1fr; gap: 6px; }
+.side-box .breakdown-list li { background: #FFFDF8; }
+.poster-main { min-width: 0; }
+.poster-main .comic-grid-4 { margin-top: 0; }
+
+/* 2장 아래 — 한국사 인물 (좌측 본문 · 우측 그림) */
+.history-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (min-width: 800px) {
+  .history-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); align-items: start; }
+}
+.history-main { min-width: 0; }
+.history-main .card-text { margin-bottom: 10px; }
+.history-side .card-figure { margin: 0; }
+.era-box { background: var(--accent-soft); border-color: #F59E0B; }
+.point-box { background: #FFF9EC; border-color: var(--line-soft); }
+.achievement-box {
+  background: #FFF9EC;
+  border: 1.5px solid #E5D4B3;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.achievement-box .breakdown-list { grid-template-columns: 1fr; gap: 6px; margin: 4px 0 0; }
+.achievement-box .breakdown-list li { background: #FFFDF8; }
+.history-card .summary-line { margin-top: 14px; }
+
 .info-box {
   background: var(--amber-soft);
   border: 1.5px solid #F0CF95;
@@ -678,7 +829,11 @@ input, textarea, select { font: inherit; color: inherit; }
   font-size: 13.5px;
   line-height: 1.58;
   color: var(--ink);
+  order: 0;
 }
+.comic-cell-num { font-weight: 800; color: var(--deep); }
+.comic-cell-speeches { order: 1; }
+.comic-cell-stage { order: 2; }
 
 .summary-line {
   margin: 14px 0 0;
@@ -692,26 +847,55 @@ input, textarea, select { font: inherit; color: inherit; }
   text-align: center;
 }
 
-/* 필사 */
-.copywriting-box {
-  border: 2px dashed var(--amber);
-  border-radius: 14px;
-  background: #FFFDF8;
-  padding: 16px;
-  text-align: center;
+/* 필사 (3장 위 — 흐린 글자 따라 쓰기 + 빈 칸에 혼자 써 보기) */
+.copywriting-card { text-align: center; }
+.copywriting-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(20px, 3.4vw, 26px);
+  color: #1E293B;
 }
-.copywriting-label { font-size: 12.5px; font-weight: 800; color: var(--amber); margin-bottom: 6px; }
+.copywriting-subtitle {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: #EADBC8;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.copywriting-label { font-size: 12.5px; font-weight: 800; color: #9A3412; margin-bottom: 6px; text-align: left; }
 .copywriting-text {
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: clamp(19px, 4vw, 24px);
   line-height: 1.6;
-  color: var(--ink);
+  color: #1E293B;
 }
+.quote-box {
+  background: #FFF9EC;
+  border: 1.5px solid #E5D4B3;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  text-align: left;
+}
+.manuscript-set { margin: 0 auto 14px; max-width: 640px; }
+.manuscript-label {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+.manuscript-label.trace-label { color: var(--muted); }
+.manuscript-label.blank-label { color: #9A3412; }
 .copywriting-grid {
-  margin-top: 14px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
 }
 .copywriting-grid span {
@@ -723,11 +907,13 @@ input, textarea, select { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 18px;
-  color: rgba(34, 30, 26, 0.22);
+  font-size: clamp(16px, 3.4vw, 26px);
+  line-height: 1;
+  color: rgba(34, 30, 26, 0.24);
 }
+.copywriting-grid .blank-cell { border-color: #C2B59B; }
 
-/* 한자 */
+/* 한자 (3장 아래 — PC 2열 카드 + 따라 쓰기 격자) */
 .hanja-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -744,16 +930,69 @@ input, textarea, select { font: inherit; color: inherit; }
   text-align: center;
   box-shadow: var(--shadow);
 }
+.hanja-char-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
 .hanja-char {
+  width: 96px;
+  height: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: 68px;
-  line-height: 1.15;
-  color: var(--ink);
+  line-height: 1;
+  color: #111111;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+.hanja-ghost {
+  width: 96px;
+  height: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 68px;
+  line-height: 1;
+  color: rgba(34, 30, 26, 0.14);
+  background: #fff;
+  border: 2px dashed #C2B59B;
+  border-radius: 14px;
 }
 .hanja-reading { font-size: 16px; font-weight: 800; color: var(--accent); margin: 4px 0 8px; }
+.hanja-strokes { font-weight: 800; }
 .hanja-card p { margin: 4px 0; font-size: 14px; text-align: left; }
+.hanja-tip { color: var(--ink); }
 .hanja-words { color: var(--green); font-weight: 700; }
+.hanja-practice {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+.hanja-practice-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1.5px dashed #C2B59B;
+  border-radius: 4px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(16px, 3vw, 24px);
+  line-height: 1;
+  color: rgba(34, 30, 26, 0.18);
+}
+.hanja-practice-cell.faint { background: #FFFDF8; }
 
 /* PDF 미리보기 */
 .pdf-viewer {
@@ -873,7 +1112,10 @@ input, textarea, select { font: inherit; color: inherit; }
   padding: 14px 16px;
   margin: 12px 0;
 }
-.contact-mail { font-size: 18px; font-weight: 800; color: var(--deep); text-decoration: none; word-break: break-all; }
+.contact-label { font-size: 12.5px; font-weight: 800; color: var(--amber); }
+.contact-name { font-size: 17px; font-weight: 800; }
+.contact-link { font-size: 18px; font-weight: 800; color: var(--deep); text-decoration: none; word-break: keep-all; }
+.contact-link:hover { text-decoration: underline; }
 
 /* 404 */
 .notfound {

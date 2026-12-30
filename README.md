@@ -21,7 +21,7 @@ the-kid-news/
 ├── deploy/
 │   └── nginx-kidnews.l-lab.io.conf   # kidnews.l-lab.io Nginx vhost
 ├── data/
-│   └── issues.json            # 호별 메타데이터 (시드 No.1~3 포함)
+│   └── issues.json            # 호별 메타데이터 (시드 No.1~4 포함)
 ├── uploads/
 │   ├── pdfs/                  # A4 PDF (시드: No.01~04)
 │   └── imgs/                  # 업로드 썸네일
@@ -32,7 +32,10 @@ the-kid-news/
 │   ├── styles.css
 │   ├── about.html / privacy.html / terms.html / contact.html / 404.html
 │   ├── robots.txt / ads.txt / favicon.svg
-│   └── images/issues/         # 시드 호 삽화 (4컷 만화 · 뉴스 그림)
+│   └── images/
+│       ├── og-kidnews.png     # 브랜드 OG 이미지 (1200×630, "Kid news")
+│       ├── apple-touch-icon.png
+│       └── issues/            # 시드 호 삽화 (4컷 만화 · 뉴스 그림)
 ├── scripts/
 │   ├── make_public_pdf.py     # 공개판 A4 3장 PDF 생성기
 │   ├── episodes_public.json   # 비식별화된 시드 원문 (No.1~4)
@@ -158,8 +161,8 @@ npm start                 # http://localhost:3090
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | GET | `/api/health` | 상태 확인 (`{ ok, version, site }`) |
-| GET | `/api/issues?q=검색어` | 발행된 호 목록 (호수 내림차순, `q`로 제목·본문·키워드 검색) |
-| GET | `/api/issues/:no` | 발행된 특정 호 |
+| GET | `/api/issues?q=검색어` | 발행된 호 목록 (호수 내림차순, `q`로 제목·본문·키워드 검색, 대표 이미지 `coverUrl` 포함) |
+| GET | `/api/issues/:no` | 발행된 특정 호 (`coverUrl` 포함) |
 | GET | `/sitemap.xml` | 사이트맵 (홈 · 발행 호 · 정책 페이지) |
 | GET | `/rss.xml` | RSS 2.0 피드 |
 
@@ -316,4 +319,15 @@ curl -s https://kidnews.l-lab.io/uploads/pdfs/THE-KID-NEWS_No-03_2026-12-29.pdf 
 ## 문의
 
 - 운영자: THE KID NEWS
-- 이메일: msgvn00@gmail.com
+- 카카오톡 오픈채팅: https://open.kakao.com/o/sRILQH3i
+
+---
+
+## v1.2.0 주요 변경
+
+- **웹 템플릿 = A4 PDF 3장**: `1장` 어린이 뉴스 2열 카드(배지 → 제목 → 부제 → 본문 → 그림 → 핵심 단어 → 생각 톡톡!) · `2장` 어휘(`뜻` → 좌측 사이드바 + 우측 4컷 만화(줄거리 → 말풍선 → 그림) → 한 줄 정리)와 한국사(좌측 시대·본문·포인트·업적 + 우측 그림) · `3장` 필사 2세트(`1. 흐린 글자 따라 쓰기` + `2. 빈 칸에 혼자 써 보기`)와 8급 한자 2열 카드(따라 쓰기 격자)
+- **본문 하단 PDF 미리보기 섹션 제거**: PDF 버튼은 상단 action-bar에만 유지
+- **관리자 메뉴 숨김**: 공개 페이지의 `/admin` 링크 제거 (`/admin` 주소·`public/admin.html`은 그대로)
+- **문의 채널**: 카카오톡 오픈채팅(https://open.kakao.com/o/sRILQH3i)으로 통일
+- **브랜드**: 새 `public/favicon.svg` · `public/images/og-kidnews.png` · `public/images/apple-touch-icon.png` (`Kid news` 문구), 모든 페이지 `icon`·`og:image`·`twitter:image` 통일
+- **대표 이미지**: `/api/issues` 응답 `coverUrl` 및 홈 히어로·보관함 카드 썸네일 자동 폴백(`thumbUrl` → `news[0]` → `vocabs[0]` → `history` → `day{no}_news1.jpg`)

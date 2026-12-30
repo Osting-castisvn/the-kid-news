@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.2.0 — 2026-12-30
+
+### 웹 템플릿을 A4 PDF 3장 구성과 동일하게 개편 (`public/issue.js`, `public/styles.css`)
+- **1장 오늘의 어린이 뉴스**: PC에서 2열 카드 그리드(`.news-grid`, `repeat(2, 1fr)`, 모바일 1열), 카드 내부 순서를 카테고리 배지 → 제목 → 부제 → 본문 → 그림 → 핵심 단어 → 💭 생각 톡톡! 로 통일
+- **2장 오늘의 어휘**: 상단 `뜻` 박스 → 좌측 사이드바(`핵심 개념` · `예문 · 예시` · `교훈 · 포인트`) + 우측 2×2 4컷 만화 → 하단 `오늘의 한 줄 정리!`
+  - 4컷 만화 각 컷 내부 순서를 `1. 줄거리 텍스트` → `좌/우 말풍선` → `그림(1/4 크롭)` 로 변경
+- **2장 아래 한국사 인물**: 좌측(`시대` + `본문` + `꼭 기억할 포인트` + `대표 업적`) + 우측(`그림`) 배치 후 하단 `오늘의 한 줄 정리!`
+- **3장 오늘의 필사**: 10열 원고지 두 세트 — `1. 흐린 글자 따라 쓰기`(흐린 글자) + `2. 빈 칸에 혼자 써 보기`(빈 칸)
+- **3장 아래 8급 한자**: PC 2열 카드, 큰 한자·음훈·획수·`팁`·`단어`·따라 쓰기 격자(흐린 글자 1칸 + 빈 칸 9칸)
+- 예전 코너(사자성어·속담·관용어·경제·사회)도 같은 포스터형 카드로 렌더링
+
+### 중복 PDF 섹션 제거 (`public/issue.js`)
+- 기사 본문 아래 `신문 PDF로 보기` iframe 섹션(`#pdf-section`) 삭제 — 상단 action-bar의 `⬇️ A4 PDF 다운로드` · `📄 새 탭에서 PDF 열기` · `🖨️ 인쇄하기` · `🔗 링크 복사` 버튼은 유지
+
+### 관리자 메뉴 숨김
+- 모든 공개 페이지 상단(`topline`)의 `/admin` `관리자` 링크 제거 (`GET /admin`, `public/admin.html` 라우트는 유지)
+
+### 문의를 카카오톡 오픈채팅으로 통일
+- 기존 Gmail 주소 기반 문의 링크와 관련 문의 문구를 공개 페이지와 `server.js`에서 모두 제거
+- 문의 링크를 `https://open.kakao.com/o/sRILQH3i` (`💬 카카오톡 오픈채팅 문의`, 새 탭)로 교체 — `contact.html`, `privacy.html`, `terms.html`, `about.html`, 전 페이지 푸터
+
+### 브랜드 · 파비콘 · OG 이미지 교체
+- `public/favicon.svg` 새로 제작: `#FEF3C7`/`#FFFDF8`/`#D97706` 테두리 위에 `Kid news` 문구가 두 줄로 선명하게 들어간 아이콘
+- `public/images/og-kidnews.png`(1200×630, `Kid news` 대형 타이포 + 한국어 부제) · `public/images/apple-touch-icon.png`(180×180) 추가
+- 모든 HTML의 `icon` · `og:image` · `twitter:image` 를 새 브랜드 이미지로 통일, `/issues/:no` SSR도 호 대표 이미지 → `og-kidnews.png` 순으로 채움
+
+### 홈 · 아카이브 대표 이미지 노출 (`public/app.js`, `server.js`)
+- `/api/issues`, `/api/issues/:no` 응답에 `coverUrl` 자동 계산: `thumbUrl` → `news[0].image` → `vocabs[0].image` → `history.image` → `/images/issues/day{no}_news1.jpg`
+- 홈 `📌 이번 호` 히어로 카드를 좌측 글 + 우측 큰 대표 그림(모바일은 위) 구조로 개편, 지난 호 보관함 카드 상단에도 같은 썸네일 표시
+- `data/issues.json`에 제4호(2026-12-30) 시드 레코드 추가
+
 ## v1.1.1 — 2026-12-30
 
 ### 4컷 만화 UI 개편 (`public/issue.js`, `public/styles.css`)

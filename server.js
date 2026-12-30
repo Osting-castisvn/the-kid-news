@@ -23,7 +23,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'CHANGE_ME';
 const SITE_URL = (process.env.SITE_URL || 'https://kidnews.l-lab.io').replace(/\/+$/, '');
 const SITE_NAME = 'THE KID NEWS';
 const SITE_TAGLINE = '매일 아침 아이와 함께 읽는 어린이 신문';
-const CONTACT_EMAIL = 'msgvn00@gmail.com';
+const DEFAULT_OG_IMAGE = '/images/og-kidnews.png';
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
@@ -148,6 +148,29 @@ function normalizeDetail(detail) {
       .map((t) => t.slice(0, 30));
   }
   return out;
+}
+
+function normalizeImageUrl(u) {
+  if (!u) return '';
+  const s = String(u).trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (s.startsWith('/')) return s;
+  return `/images/issues/${s.replace(/^images\/issues\//, '')}`;
+}
+
+/** 호 대표 이미지: 썸네일 → news[0].image → vocabs[0].image → history.image → dayN_news1.jpg */
+function issueCoverUrl(issue) {
+  if (!issue) return '';
+  if (issue.thumbUrl) return normalizeImageUrl(issue.thumbUrl);
+  if (issue.coverUrl) return normalizeImageUrl(issue.coverUrl);
+  const news = Array.isArray(issue.news) ? issue.news : [];
+  if (news[0] && news[0].image) return normalizeImageUrl(news[0].image);
+  const vocabs = Array.isArray(issue.vocabs) ? issue.vocabs : [];
+  if (vocabs[0] && vocabs[0].image) return normalizeImageUrl(vocabs[0].image);
+  if (issue.history && issue.history.image) return normalizeImageUrl(issue.history.image);
+  if (issue.no) return `/images/issues/day${issue.no}_news1.jpg`;
+  return '';
 }
 
 function deriveTags(rec) {
@@ -445,11 +468,10 @@ function seoHead(issue) {
   const title = `제${issue.no}호 · ${issue.title} | ${SITE_NAME}`;
   const desc = issueDescription(issue);
   const pdf = issue.pdfUrl ? `${SITE_URL}${issue.pdfUrl}` : '';
-  const image = issue.thumbUrl
-    ? `${SITE_URL}${issue.thumbUrl}`
-    : issue.news && issue.news[0] && issue.news[0].image
-      ? `${SITE_URL}${issue.news[0].image}`
-      : `${SITE_URL}/favicon.svg`;
+  const cover = issueCoverUrl(issue);
+  const image = cover
+    ? (/^https?:\/\//i.test(cover) ? cover : `${SITE_URL}${cover}`)
+    : `${SITE_URL}${DEFAULT_OG_IMAGE}`;
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -472,14 +494,10 @@ function seoHead(issue) {
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     `<meta property="og:description" content="${escapeHtml(desc)}">`,
     `<meta property="og:url" content="${escapeHtml(canonical)}">`,
-    `<meta property="og:image" content="${escapeHtml(image)}">`,
     `<meta property="article:published_time" content="${escapeHtml(issue.date)}">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escapeHtml(title)}">`,
-    `<meta name="twitter:description" content="${escapeHtml(desc)}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
   ];
-  return { title, lines };
+  return { title, lines, desc, image };
 }
 
 // ---------------------------------------------------------------------------
@@ -524,7 +542,7 @@ app.get('/api/issues', (req, res) => {
   const q = str(req.query.q, 100).toLowerCase();
   let list = publishedSorted(loadIssues());
   if (q) list = list.filter((i) => searchText(i).includes(q));
-  res.json(list);
+  res.json(list.map((i) => ({ ...i, coverUrl: issueCoverUrl(i) })));
 });
 
 app.get('/api/issues/:no', (req, res) => {
@@ -532,7 +550,7 @@ app.get('/api/issues/:no', (req, res) => {
   if (!no) return res.status(400).json({ error: '호수가 올바르지 않습니다.' });
   const issue = loadIssues().find((i) => i.no === no && i.status === 'published');
   if (!issue) return res.status(404).json({ error: '신문을 찾을 수 없습니다.' });
-  return res.json(issue);
+  return res.json({ ...issue, coverUrl: issueCoverUrl(issue) });
 });
 
 app.get('/sitemap.xml', (req, res) => {
@@ -800,10 +818,14 @@ function sendIssuePage(req, res, noParam) {
   }
   const htmlPath = path.join(PUBLIC_DIR, 'issue.html');
   let html = fs.readFileSync(htmlPath, 'utf8');
-  const { title, lines } = seoHead(issue);
+  const { title, lines, desc, image } = seoHead(issue);
   html = html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace('<!-- SSR_SEO -->', lines.join('\n  '));
+    .replace('<!-- SSR_SEO -->', lines.join('\n  '))
+    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(image)}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHtml(title)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHtml(desc)}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escapeHtml(image)}">`);
   res.setHeader('Cache-Control', 'no-cache');
   return res.type('html').send(html);
 }
