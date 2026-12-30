@@ -109,19 +109,56 @@
     return '<div class="speeches" aria-label="4컷 만화 대사">' + rows + '</div>';
   }
 
+  function comicGridHtml(v) {
+    var panels = Array.isArray(v.panels) ? v.panels : [];
+    var speeches = Array.isArray(v.speeches) ? v.speeches : [];
+    var count = Math.max(panels.length, speeches.length, 4);
+    if (!v.image || count !== 4) return '';
+    var cells = [];
+    for (var i = 0; i < 4; i++) {
+      var sp = speeches[i] || {};
+      var caption = panels[i] || '';
+      var speechRow = '';
+      if (sp.left || sp.right) {
+        speechRow = '<div class="comic-cell-speeches">'
+          + (sp.left ? '<span class="speech">' + esc(sp.left) + '</span>' : '<span></span>')
+          + (sp.right ? '<span class="speech right">' + esc(sp.right) + '</span>' : '<span></span>')
+          + '</div>';
+      }
+      cells.push(
+        '<div class="comic-cell">'
+        + '<div class="comic-cell-stage">'
+        + '<img class="comic-quad q' + i + '" src="' + esc(v.image) + '" alt="' + esc((v.title || '') + ' ' + (i + 1) + '컷') + '" loading="lazy">'
+        + '<span class="comic-badge">' + (i + 1) + '</span>'
+        + '</div>'
+        + speechRow
+        + (caption ? '<p class="comic-cell-caption">' + esc(caption) + '</p>' : '')
+        + '</div>'
+      );
+    }
+    return '<div class="comic-grid-4" aria-label="4컷 만화">' + cells.join('') + '</div>';
+  }
+
   function vocabCard(v) {
     v = v || {};
     var parts = [];
     if (v.type) parts.push('<span class="card-kicker">' + esc(v.type) + '</span>');
     parts.push('<h3 class="card-title">' + esc(v.title || '') + '</h3>');
     if (v.subtitle) parts.push('<p class="card-subtitle">' + esc(v.subtitle) + '</p>');
-    if (v.image) parts.push('<figure class="card-figure"><img src="' + esc(v.image) + '" alt="' + esc((v.title || '') + ' 4컷 만화') + '" loading="lazy"></figure>');
+    var has4Cut = !!(v.image && ((Array.isArray(v.panels) && v.panels.length === 4) || (Array.isArray(v.speeches) && v.speeches.length === 4)));
+    if (has4Cut) {
+      parts.push(comicGridHtml(v));
+    } else if (v.image) {
+      parts.push('<figure class="card-figure"><img src="' + esc(v.image) + '" alt="' + esc((v.title || '') + ' 4컷 만화') + '" loading="lazy"></figure>');
+    }
     if (v.meaning) parts.push('<div class="info-box"><strong>뜻</strong> ' + nl2br(v.meaning) + '</div>');
     if (v.breakdownTitle || (Array.isArray(v.breakdown) && v.breakdown.length)) {
       parts.push((v.breakdownTitle ? '<p class="section-note" style="margin:10px 0 2px;font-weight:800;color:var(--amber);">' + esc(v.breakdownTitle) + '</p>' : '') + breakdownHtml(v.breakdown));
     }
-    parts.push(panelsHtml(v.panels));
-    parts.push(speechesHtml(v.speeches));
+    if (!has4Cut) {
+      parts.push(panelsHtml(v.panels));
+      parts.push(speechesHtml(v.speeches));
+    }
     if (v.example) parts.push('<div class="info-box plain"><strong>예문 · 예시</strong> ' + nl2br(v.example) + '</div>');
     if (v.lesson) parts.push('<div class="info-box green"><strong>교훈 · 포인트</strong> ' + nl2br(v.lesson) + '</div>');
     if (v.summary) parts.push('<p class="summary-line">오늘의 한 줄 정리! ' + esc(v.summary) + '</p>');
