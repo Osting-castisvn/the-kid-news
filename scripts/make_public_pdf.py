@@ -323,11 +323,12 @@ def draw_hanja_half(c, ep, px, py, pw, ph):
     c.setFillColor(colors.HexColor("#5B5248"))
     c.setFont("NotoSansKR", 9.5)
     c.drawString(px + 14, grid_top, "따라 쓰기 연습 칸")
-    sq = 42
+    sq = min(40, (pw - 28 - 9 * 8) / 10)
+    sq_gap = (pw - 28 - 10 * sq) / 9
     for r in range(2):
         ch = str(hanja_list[r].get("char") or "") if r < len(hanja_list) else ""
         for col in range(10):
-            sx = px + 14 + col * (sq + 9.5)
+            sx = px + 14 + col * (sq + sq_gap)
             sy = grid_top - 10 - (r + 1) * sq - r * 8
             c.setFillColor(colors.white)
             c.setStrokeColor(colors.HexColor("#C2B59B"))
@@ -336,8 +337,8 @@ def draw_hanja_half(c, ep, px, py, pw, ph):
             c.setDash()
             if col < 2 and ch:
                 c.setFillColor(colors.Color(0.13, 0.12, 0.1, alpha=0.18))
-                c.setFont("NotoSerifKR", 26)
-                c.drawCentredString(sx + sq / 2, sy + 10, ch)
+                c.setFont("NotoSerifKR", 24)
+                c.drawCentredString(sx + sq / 2, sy + 9, ch)
 
 
 def draw_news_card(c, ep, n, px, py, pw, ph, is_first_card=False):
@@ -404,9 +405,9 @@ def draw_news_card(c, ep, n, px, py, pw, ph, is_first_card=False):
         c.setFillColor(colors.HexColor("#FFF9EC"))
         c.setStrokeColor(colors.HexColor("#E5D4B3"))
         c.roundRect(px + 12, kw_y, pw - 24, kw_h, 6, fill=1, stroke=1)
-        kw_str = "핵심 단어  |  " + "   ·   ".join(str(k) for k in kws)
+        kw_str = "핵심 단어  |  " + "  ·  ".join(str(k) for k in kws)
         kw_fs = 9.5
-        while kw_fs > 7.5 and c.stringWidth(kw_str, "NotoSansKR", kw_fs) > pw - 40:
+        while kw_fs > 6.2 and c.stringWidth(kw_str, "NotoSansKR", kw_fs) > pw - 40:
             kw_fs -= 0.3
         c.setFillColor(colors.HexColor("#9A3412"))
         c.setFont("NotoSansKR", kw_fs)
@@ -467,29 +468,37 @@ def draw_copywriting_half(c, ep, px, py, pw, ph):
         it = items[0]
         txt = str(it.get("text") or "")
         # Top quote banner across full width
-        q_box_h = 46
-        q_box_y = row_top - q_box_h + 4
+        q_box_h = 42
+        q_box_y = row_top - q_box_h + 6
         c.setFillColor(colors.HexColor("#FFF9EC"))
         c.setStrokeColor(colors.HexColor("#E5D4B3"))
         c.setLineWidth(1)
-        c.roundRect(px + 22, q_box_y, pw - 44, q_box_h, 8, fill=1, stroke=1)
+        c.roundRect(px + 20, q_box_y, pw - 40, q_box_h, 8, fill=1, stroke=1)
         c.setFillColor(colors.HexColor("#9A3412"))
-        c.setFont("NotoSansKR", 10.0)
-        c.drawString(px + 34, q_box_y + q_box_h - 15, str(it.get("label") or "오늘의 문장"))
+        c.setFont("NotoSansKR", 9.5)
+        c.drawString(px + 32, q_box_y + q_box_h - 14, str(it.get("label") or "오늘의 문장"))
         c.setFillColor(colors.HexColor("#1E293B"))
-        c.setFont("NotoSerifKR", 13.0)
-        c.drawString(px + 34, q_box_y + 11, txt)
+        c.setFont("NotoSerifKR", 12.5)
+        c.drawString(px + 32, q_box_y + 9, txt)
 
-        # Centered large 10x4 manuscript grid
-        avail_grid_h = q_box_y - (py + 16)
-        cell = min(44, (pw - 56) / cols, avail_grid_h / rows_n)
-        grid_x = px + (pw - cell * cols) / 2
-        grid_top = q_box_y - 14 - (avail_grid_h - 14 - cell * rows_n) / 2
+        # Split remaining space into: (1) Trace guide grid + (2) Blank self-writing grid
         chars = list(txt)
-        for r in range(rows_n):
+        need_rows = max(2, min(4, (len(chars) + cols - 1) // cols))
+        avail_h = q_box_y - (py + 12)
+        # 2 sections with labels (14pt each) + gap (10pt)
+        cell = min(35, (pw - 56) / cols, (avail_h - 38) / (need_rows * 2))
+        grid_x = px + (pw - cell * cols) / 2
+
+        # 1) Trace guide grid
+        t_label_y = q_box_y - 14
+        c.setFillColor(colors.HexColor("#5B5248"))
+        c.setFont("NotoSansKR", 9.0)
+        c.drawString(grid_x, t_label_y, "1. 흐린 글자 따라 쓰기")
+        t_top = t_label_y - 5
+        for r in range(need_rows):
             for col in range(cols):
                 cx = grid_x + col * cell
-                cy = grid_top - (r + 1) * cell
+                cy = t_top - (r + 1) * cell
                 c.setFillColor(colors.white)
                 c.setStrokeColor(colors.HexColor("#D6CFC2"))
                 c.setLineWidth(0.8)
@@ -497,8 +506,23 @@ def draw_copywriting_half(c, ep, px, py, pw, ph):
                 ch_i = r * cols + col
                 if ch_i < len(chars) and chars[ch_i] != " ":
                     c.setFillColor(colors.Color(0.25, 0.22, 0.18, alpha=0.22))
-                    c.setFont("NotoSerifKR", cell * 0.56)
+                    c.setFont("NotoSerifKR", cell * 0.54)
                     c.drawCentredString(cx + cell / 2, cy + cell * 0.26, chars[ch_i])
+
+        # 2) Blank self-writing grid
+        b_label_y = t_top - need_rows * cell - 15
+        c.setFillColor(colors.HexColor("#9A3412"))
+        c.setFont("NotoSansKR", 9.0)
+        c.drawString(grid_x, b_label_y, "2. 빈 칸에 혼자 써 보기")
+        b_top = b_label_y - 5
+        for r in range(need_rows):
+            for col in range(cols):
+                cx = grid_x + col * cell
+                cy = b_top - (r + 1) * cell
+                c.setFillColor(colors.white)
+                c.setStrokeColor(colors.HexColor("#C2B59B"))
+                c.setLineWidth(0.8)
+                c.rect(cx, cy, cell, cell, fill=1, stroke=1)
     else:
         row_h = (ph - 84) / n_items
         left_w = 195
@@ -661,7 +685,7 @@ def main():
     c.setAuthor("THE KID NEWS")
     c.setSubject("매일 아침 아이와 함께 읽는 어린이 신문")
 
-    margin = 20
+    margin = 28
     gap = 12
     pw = W - 2 * margin
     ph = (H - 2 * margin - gap) / 2

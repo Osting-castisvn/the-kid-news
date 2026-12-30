@@ -23,7 +23,7 @@ the-kid-news/
 ├── data/
 │   └── issues.json            # 호별 메타데이터 (시드 No.1~3 포함)
 ├── uploads/
-│   ├── pdfs/                  # A4 PDF (시드: No.01~03)
+│   ├── pdfs/                  # A4 PDF (시드: No.01~04)
 │   └── imgs/                  # 업로드 썸네일
 ├── public/
 │   ├── index.html / app.js    # 홈 (이번 호 · 검색 · 보관함)
@@ -35,7 +35,7 @@ the-kid-news/
 │   └── images/issues/         # 시드 호 삽화 (4컷 만화 · 뉴스 그림)
 ├── scripts/
 │   ├── make_public_pdf.py     # 공개판 A4 3장 PDF 생성기
-│   ├── episodes_public.json   # 비식별화된 시드 원문 (No.1~3)
+│   ├── episodes_public.json   # 비식별화된 시드 원문 (No.1~4)
 │   └── Jua-Regular.ttf        # 제목용 한글 폰트
 ├── CHANGELOG.md
 └── README.md
@@ -192,9 +192,9 @@ curl -s -X POST http://localhost:3090/api/admin/issues \
 
 ---
 
-## 시드 데이터 · PDF 재생성 (No.1 ~ No.3)
+## 시드 데이터 · PDF 재생성 (No.1 ~ No.4)
 
-`data/issues.json` 과 `uploads/pdfs/THE-KID-NEWS_No-0{1,2,3}_*.pdf` 는 아래 원문을 공개용으로 비식별화해 만든 시드입니다.
+`data/issues.json` 과 `uploads/pdfs/THE-KID-NEWS_No-0{1,2,3,4}_*.pdf` 는 아래 원문을 공개용으로 비식별화해 만든 시드입니다.
 
 - 원문: 어린이 신문 미니앱의 `episodes.json` + `imgs/` → `scripts/episodes_public.json`, `public/images/issues/`
 - 비식별화: 원문의 아이 이름 → `해솔`, 원래 제호 → `THE KID NEWS` 로 바꿔 공개용으로 정리
@@ -205,11 +205,13 @@ python3 -m pip install reportlab pillow
 python3 scripts/make_public_pdf.py --no 1
 python3 scripts/make_public_pdf.py --no 2
 python3 scripts/make_public_pdf.py --no 3
+python3 scripts/make_public_pdf.py --no 4
 # → uploads/pdfs/THE-KID-NEWS_No-01_2026-12-27.pdf 등 A4 3장 PDF 생성
 ```
 
 - 제1~2호: 3장 구성 `[사자성어+속담] / [관용어+경제·사회] / [한국사 인물+8급 한자]`
 - 제3호: 3장 구성 `[어린이 뉴스 2건] / [어휘(사자성어)+한국사 인물] / [필사+8급 한자]`
+- 제4호(2026-12-30): 3장 구성 `[어린이 뉴스 2건] / [어휘(속담)+한국사 인물(장수왕)] / [필사+8급 한자(七·八)]` — 인쇄 여백 28pt, 3장 필사는 `1. 흐린 글자 따라 쓰기` + `2. 빈 칸에 혼자 써 보기` 두 세트
 - 첫 페이지 첫 카드 오른쪽 위에 `THE KID NEWS 제N호 | YYYY-MM-DD` 헤더가 들어가며, 4컷 만화 자르기 캐시는 `scripts/.crop_cache/`(gitignore)에 생성됩니다.
 
 ---
