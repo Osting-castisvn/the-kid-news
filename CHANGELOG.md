@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.0 — 2026-12-31
+
+### 제5호 (2026-12-31) 시드·공개 PDF
+- `scripts/episodes_public.json`에 제5호 원문 추가 (비식별화: 지율이 → 해솔이, 1곳)
+- `public/images/issues/day5_news1.jpg`·`day5_news2.jpg`·`day5_comic.jpg`·`day5_history.jpg` 4장 추가
+- `uploads/pdfs/THE-KID-NEWS_No-05_2026-12-31.pdf` 생성 (814,427B, A4 3장)
+  - 1장: 제임스 웹 망원경이 찾은 어린 행성 곁 작은 달 3개의 흔적 · 바다 밑 화산에서 찾은 세계 최대 가오리 알 산란장
+  - 2장: 관용어 `발을 맞추다` 4컷 만화 + 진흥왕
+  - 3장: 필사 `잘 마무리했어요. 내일은 더 반짝이는 새해가 기다려요.` + 8급 한자 九·十
+
 ## v1.2.0 — 2026-12-30
 
 ### 웹 템플릿을 A4 PDF 3장 구성과 동일하게 개편 (`public/issue.js`, `public/styles.css`)
